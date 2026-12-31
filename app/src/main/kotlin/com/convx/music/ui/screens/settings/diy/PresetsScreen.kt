@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -257,6 +258,7 @@ fun PresetsScreen(
     Scaffold(
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                modifier = Modifier.navigationBarsPadding(),
                 onClick = { showSaveSheet = true },
                 icon = { SymbolIcon(symbol = sf("paintpalette"), contentDescription = null) },
                 text = { Text(stringResource(R.string.preset_save_current)) },
@@ -280,7 +282,7 @@ fun PresetsScreen(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.dp),
             modifier = chrome.contentModifier().padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

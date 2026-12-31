@@ -226,42 +226,7 @@ fun DiyEditorScreen(navController: NavController) {
 
     val (pureBlack) = rememberPreference(PureBlackKey, defaultValue = false)
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
-        // Forced permanently expanded, own state distinct from the real singleton
-        // player's — this is a second, preview-only mount of the same composable
-        // (see BottomSheetPlayer's isPreviewOnly doc), not the app's actual player.
-        val editorPlayerState = rememberBottomSheetState(
-            dismissedBound = 0.dp,
-            expandedBound = maxHeight,
-            collapsedBound = 0.dp,
-            initialAnchor = expandedAnchor,
-        )
-
-        EditorCanvas(
-            layout = layout,
-            orientation = orientation,
-            selectedId = selectedId,
-            navController = navController,
-            pureBlack = pureBlack,
-            playerState = editorPlayerState,
-            onSelect = {
-                selectedId = it
-                if (it == null) {
-                    emojiOpen = false
-                    editOpen = false
-                }
-            },
-            onGestureStart = {
-                undoStack.add(layout)
-                if (undoStack.size > UNDO_DEPTH) undoStack.removeAt(0)
-                redoStack.clear()
-            },
-            onTransform = { transform ->
-                replaceSelected { it.withTransform(orientation, transform) }
-            },
-            modifier = Modifier.fillMaxSize(),
-        )
-
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
         TopControls(
             canUndo = undoStack.isNotEmpty(),
             canRedo = redoStack.isNotEmpty(),
@@ -293,8 +258,75 @@ fun DiyEditorScreen(navController: NavController) {
                     navController.navigateUp()
                 }
             },
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().background(Color.Black),
         )
+
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            // Forced permanently expanded, own state distinct from the real singleton
+            // player's — this is a second, preview-only mount of the same composable
+            // (see BottomSheetPlayer's isPreviewOnly doc), not the app's actual player.
+            val editorPlayerState = rememberBottomSheetState(
+                dismissedBound = 0.dp,
+                expandedBound = maxHeight,
+                collapsedBound = 0.dp,
+                initialAnchor = expandedAnchor,
+            )
+
+            EditorCanvas(
+                layout = layout,
+                orientation = orientation,
+                selectedId = selectedId,
+                navController = navController,
+                pureBlack = pureBlack,
+                playerState = editorPlayerState,
+                onSelect = {
+                    selectedId = it
+                    if (it == null) {
+                        emojiOpen = false
+                        editOpen = false
+                    }
+                },
+                onGestureStart = {
+                    undoStack.add(layout)
+                    if (undoStack.size > UNDO_DEPTH) undoStack.removeAt(0)
+                    redoStack.clear()
+                },
+                onTransform = { transform ->
+                    replaceSelected { it.withTransform(orientation, transform) }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            PopupLayer(
+                emojiOpen = emojiOpen,
+                editOpen = editOpen,
+                selected = selected,
+                orientation = orientation,
+                onDismiss = {
+                    emojiOpen = false
+                    editOpen = false
+                },
+                onPickEmoji = { emoji ->
+                    if (layout.stickers.size >= DIY_MAX_STICKERS) {
+                        errorMessage = tooManyMessage
+                    } else {
+                        addSticker(
+                            DiySticker(
+                                id = UUID.randomUUID().toString(),
+                                kind = DiyStickerKind.EMOJI,
+                                source = emoji,
+                                z = nextZ(),
+                            ),
+                        )
+                    }
+                    emojiOpen = false
+                },
+                onChange = { updated ->
+                    commit(DiyLayout(layout.stickers.map { if (it.id == updated.id) updated else it }))
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
 
         BottomControls(
             selected = selected,
@@ -318,37 +350,7 @@ fun DiyEditorScreen(navController: NavController) {
                     editOpen = false
                 }
             },
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-        )
-
-        PopupLayer(
-            emojiOpen = emojiOpen,
-            editOpen = editOpen,
-            selected = selected,
-            orientation = orientation,
-            onDismiss = {
-                emojiOpen = false
-                editOpen = false
-            },
-            onPickEmoji = { emoji ->
-                if (layout.stickers.size >= DIY_MAX_STICKERS) {
-                    errorMessage = tooManyMessage
-                } else {
-                    addSticker(
-                        DiySticker(
-                            id = UUID.randomUUID().toString(),
-                            kind = DiyStickerKind.EMOJI,
-                            source = emoji,
-                            z = nextZ(),
-                        ),
-                    )
-                }
-                emojiOpen = false
-            },
-            onChange = { updated ->
-                commit(DiyLayout(layout.stickers.map { if (it.id == updated.id) updated else it }))
-            },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().background(Color.Black),
         )
     }
 }

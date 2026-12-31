@@ -242,8 +242,8 @@ internal fun AppRootContent(
     }
 
     val artworkChromeDark = useDarkTheme || LocalAmbientDarkChrome.current.value
-    LaunchedEffect(artworkChromeDark) {
-        com.convx.music.utils.setSystemBarAppearance(activity.window, artworkChromeDark)
+    LaunchedEffect(useDarkTheme) {
+        com.convx.music.utils.setSystemBarAppearance(activity.window, useDarkTheme)
     }
 
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)

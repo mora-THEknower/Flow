@@ -747,7 +747,7 @@ fun Queue(
         val mutableQueueWindows = remember { mutableStateListOf<Timeline.Window>() }
         val queueLength =
             remember(queueWindows) {
-                queueWindows.sumOf { it.mediaItem.metadata!!.duration }
+                queueWindows.sumOf { it.mediaItem.metadata?.duration ?: 0 }
             }
 
         val headerItems = 1
@@ -1230,13 +1230,14 @@ fun Queue(
                                 }
                             }
 
+                            val windowMeta = window.mediaItem.metadata
                             val content: @Composable () -> Unit = {
-                                Row(
+                                if (windowMeta != null) Row(
                                     horizontalArrangement = Arrangement.Center,
                                     modifier = Modifier.animateItem(),
                                 ) {
                                     MediaMetadataListItem(
-                                        mediaMetadata = window.mediaItem.metadata!!,
+                                        mediaMetadata = windowMeta,
                                         isSelected = false,
                                         // Artist + length use the same contrast-safe tier as the header subtitle.
                                         secondaryAdditiveChrome = false,
@@ -1259,7 +1260,7 @@ fun Queue(
                                                         onClick = {
                                                             menuState.show {
                                                                 QueueMenu(
-                                                                    mediaMetadata = window.mediaItem.metadata!!,
+                                                                    mediaMetadata = windowMeta,
                                                                     navController = navController,
                                                                     playerBottomSheetState = playerBottomSheetState,
                                                                     onShowDetailsDialog = {
@@ -1377,11 +1378,12 @@ fun Queue(
                             items = automix,
                             key = { _, it -> it.mediaId },
                         ) { index, item ->
+                            val itemMeta = item.metadata ?: return@itemsIndexed
                             Row(
                                 horizontalArrangement = Arrangement.Center,
                             ) {
                                 MediaMetadataListItem(
-                                    mediaMetadata = item.metadata!!,
+                                    mediaMetadata = itemMeta,
                                     shape = listItemShape(index, automix.size),
                                     secondaryAdditiveChrome = false,
                                     subtitleColor = chromeArtist,
@@ -1429,7 +1431,7 @@ fun Queue(
                                                 onLongClick = {
                                                     menuState.show {
                                                         QueueMenu(
-                                                            mediaMetadata = item.metadata!!,
+                                                            mediaMetadata = itemMeta,
                                                             navController = navController,
                                                             playerBottomSheetState = playerBottomSheetState,
                                                             onShowDetailsDialog = {

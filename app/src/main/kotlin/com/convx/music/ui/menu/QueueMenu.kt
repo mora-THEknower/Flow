@@ -144,7 +144,7 @@ fun QueueMenu(
         ListDialog(
             onDismiss = { showSelectArtistDialog = false },
         ) {
-            items(artists, key = { it.id!! }) { artist ->
+            items(artists, key = { it.id ?: it.name }) { artist ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

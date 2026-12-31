@@ -1027,11 +1027,16 @@ fun GlassEffectSettings(
             windowInsets = appTopBarWindowInsets(),
         title = { Text(stringResource(R.string.liquid_glass_settings)) },
         navigationIcon = {
-            AppIconButton(
+            com.convx.music.ui.component.GlassCircleButton(
                 onClick = navController::navigateUp,
                 onLongClick = navController::backToMain,
+                size = 36.dp,
             ) {
-                SymbolIcon(symbol = sf("arrow.left"), contentDescription = null)
+                SymbolIcon(
+                    symbol = sf("chevron.left"),
+                    contentDescription = null,
+                    tint = com.convx.music.ui.ios.foundation.IosTheme.colors.label,
+                )
             }
         }
     )

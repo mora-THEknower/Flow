@@ -284,9 +284,7 @@ fun CachePlaylistScreen(
             .nestedScroll(backdropFreeze.connection)
 
             // Cache list content so sibling redraws do not re-record the backdrop.
-            .graphicsLayer()
-            .layerBackdrop(listBackdrop, frozen = backdropFreeze.frozen)
-            .graphicsLayer()
+            .layerBackdrop(listBackdrop, frozen = { backdropFreeze.frozen() || lazyListState.isScrollInProgress })
             .hazeSource(hazeState)) {
                 com.convx.music.ui.component.ArtworkMeshBackground(bgCacheUrl, paused = { lazyListState.isScrollInProgress }, appearance = appearance)
             LazyColumn(
@@ -620,6 +618,6 @@ val cacheLength = remember(songs) { songs.fastSumBy { it.song.duration } }
                         )
                     }
                 },
-        modifier = modifier.padding(top = com.convx.music.ui.component.topBarContentPadding()),
+        modifier = modifier,
     )
 }

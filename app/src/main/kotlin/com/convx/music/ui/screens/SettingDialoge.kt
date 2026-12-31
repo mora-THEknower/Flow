@@ -126,7 +126,7 @@ fun SettingDialoge(
                         .padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 10.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.convx_logo),
+                        painter = painterResource(id = R.mipmap.ic_launcher_monochrome),
                         contentDescription = "App Icon",
                         modifier = Modifier
                             .size(24.dp)
@@ -135,7 +135,7 @@ fun SettingDialoge(
                     
                     Text(
                         modifier = Modifier.wrapContentWidth(),
-                        text = "CONVX",
+                        text = "FLOW",
                         style = AppTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
@@ -309,7 +309,7 @@ fun SettingDialoge(
                         option = option,
                         tintColor = onPrimaryColor,
                         textColor = onPrimaryColor,
-                        trailingText = if (option.title == "About") BuildConfig.VERSION_NAME else null,
+                        trailingText = if (option.title == "About") "${BuildConfig.VERSION_NAME} beta 1" else null,
                         onClick = {
                             if (option.title == "Settings") {
                                 onNavigate("settings")
@@ -325,9 +325,9 @@ fun SettingDialoge(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)
                 ) {
-                    TextButton(onClick = { uriHandler.openUri("https://cosmictaser.de5.net") }) {
+                    TextButton(onClick = { uriHandler.openUri("https://github.com/mora-THEknower/Flow") }) {
                         Text(
-                            text = "Privacy Policy",
+                            text = "Source Code",
                             fontWeight = FontWeight.Light,
                             color = onPrimaryColor,
                             fontSize = 12.sp,
@@ -337,9 +337,9 @@ fun SettingDialoge(
                     }
                 
                     Text(text = "•", color = onPrimaryColor)
-                    TextButton(onClick = { uriHandler.openUri("https://cosmictaser.de5.net") }) {
+                    TextButton(onClick = { uriHandler.openUri("https://github.com/mora-THEknower/Flow/blob/main/LICENSE") }) {
                         Text(
-                            text = "Terms of Service",
+                            text = "GPL-3.0 License",
                             fontWeight = FontWeight.Light,
                             color = onPrimaryColor,
                             fontSize = 12.sp,

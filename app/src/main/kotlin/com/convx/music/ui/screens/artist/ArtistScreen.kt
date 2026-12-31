@@ -1010,8 +1010,8 @@ fun ArtistScreen(
                                     }
                                 }
                                 }
-                                if (featuredBeside) {
-                                    val release = featuredRelease!!
+                                val release = featuredRelease
+                                if (featuredBeside && release != null) {
                                     Row(Modifier.fillMaxWidth().animateItem()) {
                                         Column(Modifier.width(FeaturedColumnWidth)) {
                                             ArtistSectionHeader(

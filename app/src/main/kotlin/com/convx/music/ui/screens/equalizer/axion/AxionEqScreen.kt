@@ -93,7 +93,7 @@ fun AxionEqScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
             IosSettingsGroup(items = listOf(IosSettingsItem(
-                icon = painterResource(R.drawable.equalizer),
+                icon = painterResource(R.drawable.download),
                 title = { Text(stringResource(R.string.import_profile)) },
                 description = { Text(stringResource(if (isImporting) R.string.eq_import_progress else R.string.eq_import_description)) },
                 onClick = { if (!isImporting) importLauncher.launch(arrayOf("text/*", "application/octet-stream")) },
@@ -117,7 +117,7 @@ fun AxionEqScreen(
                         onClick = { viewModel.setEnabled(!enabled) }
                     ),
                     IosSettingsItem(
-                        icon = painterResource(R.drawable.equalizer),
+                        icon = painterResource(R.drawable.spatial_tracking_apple),
                         title = { Text(stringResource(R.string.spatial_audio)) },
                         description = { Text(stringResource(if (bitPerfect) R.string.spatial_audio_disabled_by_bit_perfect else R.string.spatial_audio_description)) },
                         trailingContent = {
@@ -202,7 +202,7 @@ fun AxionEqScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.navigationBarsPadding().height(96.dp))
     }
 }
 

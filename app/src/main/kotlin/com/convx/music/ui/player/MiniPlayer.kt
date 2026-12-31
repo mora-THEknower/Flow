@@ -723,7 +723,7 @@ private fun NewMiniPlayerSongInfo(
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
+                modifier = Modifier.padding(end = 4.dp),
             )
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1045,7 +1045,7 @@ private fun LegacyMiniMediaInfo(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.basicMarquee(),
+                modifier = Modifier.padding(end = 4.dp),
             )
 
             if (mediaMetadata.artists.any { it.name.isNotBlank() }) {

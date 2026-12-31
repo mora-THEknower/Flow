@@ -42,7 +42,7 @@ fun CastPickerSheet(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 16.dp)
         ) {
-            SymbolIcon(symbol = sf("airplayvideo"), contentDescription = null, size = 28.dp, tint = MaterialTheme.colorScheme.primary)
+            Icon(painter = painterResource(R.drawable.cast), contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = if (currentlyConnectedRoute != null) "Casting" else "Cast to",
@@ -76,7 +76,7 @@ fun CastPickerSheet(
                     .clickable { onDisconnect() }
                     .padding(vertical = 12.dp)
             ) {
-                SymbolIcon(symbol = sf("airplayvideo"), contentDescription = null, size = 24.dp, tint = MaterialTheme.colorScheme.primary)
+                Icon(painter = painterResource(R.drawable.cast), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -103,7 +103,7 @@ fun CastPickerSheet(
                     .padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                SymbolIcon(symbol = sf("airplayvideo"), contentDescription = null, size = 48.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Icon(painter = painterResource(R.drawable.cast), contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "No Cast devices found",
@@ -127,7 +127,7 @@ fun CastPickerSheet(
                             .clickable { onRouteSelected(route) }
                             .padding(vertical = 12.dp)
                     ) {
-                        SymbolIcon(symbol = sf("airplayvideo"), contentDescription = null, size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(painter = painterResource(R.drawable.cast), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
                             text = route.name,

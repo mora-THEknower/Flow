@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -308,11 +309,16 @@ fun OnlineSearchResult(
                         .graphicsLayer { alpha = 0.55f }
                 )
             }
-            // Smooth uniform dark overlay for clean contrast across entire screen
+            // Theme-aware scrim so Light Mode search results stay light instead of flipping dark.
+            val overlayColor = if (AppTheme.colorScheme.background.luminance() > 0.5f) {
+                Color.White.copy(alpha = 0.65f)
+            } else {
+                Color.Black.copy(alpha = 0.45f)
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .background(overlayColor)
             )
         }
 

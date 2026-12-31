@@ -322,11 +322,7 @@ fun TopPlaylistScreen(
             // Capture through a plain Box; LazyColumn's recycled item layers do not flatten reliably.
             Box(modifier = Modifier
             .nestedScroll(backdropFreeze.connection)
-
-            // Cache list content so sibling redraws do not re-record the backdrop.
-            .graphicsLayer()
-            .layerBackdrop(listBackdrop, frozen = backdropFreeze.frozen)
-            .graphicsLayer()
+            .layerBackdrop(listBackdrop, frozen = { backdropFreeze.frozen() || state.isScrollInProgress })
             .hazeSource(hazeState)) {
                 com.convx.music.ui.component.ArtworkMeshBackground(bgTopUrl, paused = { state.isScrollInProgress }, appearance = appearance)
             LazyColumn(
@@ -654,6 +650,6 @@ val context = LocalContext.current
                             )
                         }
                     },
-        modifier = modifier.padding(top = com.convx.music.ui.component.topBarContentPadding()),
+        modifier = modifier,
     )
 }

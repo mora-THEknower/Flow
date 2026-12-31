@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -153,6 +154,7 @@ fun OnlineSearchScreen(
             .asPaddingValues(),
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             // Keep the list transparent so the caller's hero background shows through.
     ) {
         if (referenceHistory && query.isEmpty()) {
@@ -243,7 +245,7 @@ fun OnlineSearchScreen(
 
         if (viewState.suggestions.isNotEmpty()) {
             item(key = "suggestions_bottom_spacer") {
-                Spacer(modifier = Modifier.height(16.dp).animateItem())
+                Spacer(modifier = Modifier.height(92.dp).animateItem())
             }
         }
 

@@ -133,7 +133,7 @@ class AxionEqViewModel(
     }
 
     private fun tuningProfile() = SavedEQProfile(
-        id = "vivi_tuning", name = "Custom tuning", deviceModel = "Convx Equalizer",
+        id = "flow_tuning", name = "Custom tuning", deviceModel = "Flow Equalizer",
         bands = _bands.value, preamp = _preamp.value,
     )
 

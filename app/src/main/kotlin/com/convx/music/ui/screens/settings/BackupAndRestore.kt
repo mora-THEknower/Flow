@@ -179,14 +179,14 @@ fun BackupAndRestore(
                     },
                 ),
                 IosSettingsItem(
-                    title = { Text(stringResource(R.string.import_online)) },
+                    title = { Text("Import M3U Playlist") },
                     icon = painterResource(R.drawable.playlist_add),
                     onClick = {
                         importM3uLauncherOnline.launch(arrayOf("audio/*"))
                     }
                 ),
                 IosSettingsItem(
-                    title = { Text(stringResource(R.string.import_csv)) },
+                    title = { Text("Import CSV Playlist") },
                     icon = painterResource(R.drawable.playlist_add),
                     onClick = {
                         importPlaylistFromCsv.launch(arrayOf("text/csv", "text/comma-separated-values", "application/csv", "text/plain"))

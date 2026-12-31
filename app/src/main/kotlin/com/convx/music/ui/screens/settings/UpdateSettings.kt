@@ -102,7 +102,7 @@ fun UpdateSettings(
             title = stringResource(R.string.app_updates_title),
             items = listOf(
                 IosSettingsItem(
-                    icon = painterResource(R.drawable.network_update),
+                    icon = painterResource(R.drawable.update),
                     title = { Text(stringResource(R.string.system_update)) },
                     description = {
                         if (isUpdateAvailable) {
@@ -121,13 +121,14 @@ fun UpdateSettings(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.info),
                     title = {
-                        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+                        Text("Flow ${BuildConfig.VERSION_NAME} beta 1")
                     },
                     description = {
                         val arch = BuildConfig.ARCHITECTURE
                         val variant = if (BuildConfig.CAST_AVAILABLE) "GMS" else "FOSS"
                         Text("$arch - $variant")
-                    }
+                    },
+                    onClick = { showInfoDialog = true },
                 ),
                 
                 IosSettingsItem(
@@ -211,14 +212,6 @@ fun UpdateSettings(
                                 text = pluralStringResource(R.plurals.n_apk_found, apkCount, apkCount),
                                 color = AppTheme.colorScheme.error
                             )
-                        }
-                    },
-                    trailingContent = {
-                        IconButton(
-                            onClick = { showInfoDialog = true },
-                            onLongClick = {}
-                        ) {
-                            SymbolIcon(symbol = sf("info.circle"), contentDescription = null, size = 20.dp)
                         }
                     },
                     onClick = {

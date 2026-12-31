@@ -57,7 +57,6 @@ import com.composables.sfsymbols.monochrome.SFChevronLeftForwardslashChevronRigh
 import com.composables.sfsymbols.monochrome.SFEllipsisBubble
 import com.composables.sfsymbols.monochrome.SFHeart
 import com.composables.sfsymbols.monochrome.SFInfoCircle
-import com.composables.sfsymbols.monochrome.SFPersonCropCircleBadgeExclamationmark
 import com.composables.sfsymbols.monochrome.SFTextDocument
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -135,14 +134,14 @@ fun AboutScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.convx_logo),
+                    painter = painterResource(R.mipmap.ic_launcher_monochrome),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                     colorFilter = ColorFilter.tint(AppTheme.colorScheme.primary)
                 )
 
                 Text(
-                    text = "v${BuildConfig.VERSION_NAME} • ${stringResource(if (BuildConfig.IS_NIGHTLY) R.string.build_nightly else R.string.build_stable)}",
+                    text = "Flow ${BuildConfig.VERSION_NAME} beta 1",
                     style = AppTheme.typography.titleMedium,
                     color = AppTheme.colorScheme.primary
                 )
@@ -154,10 +153,10 @@ fun AboutScreen(
             title = stringResource(R.string.developer_section),
             items = listOf(
                 IosSettingsItem(
-                    icon = rememberVectorPainter(SfSymbols.Monochrome.SFPersonCropCircleBadgeExclamationmark),
+                    icon = painterResource(R.drawable.person),
                     title = { Text(stringResource(R.string.developer_name)) },
                     description = { Text(stringResource(R.string.app_developer), color = AppTheme.colorScheme.primary) },
-                    tintIcon = false,
+                    tintIcon = true,
                     iconShape = cookieShape,
                     onClick = { uriHandler.safeOpenUri(context, "https://github.com/mora-THEknower") }
                 )

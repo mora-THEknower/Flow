@@ -2024,6 +2024,7 @@ fun BottomSheetPlayer(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (!classicPages.showing) {
                         AnimatedContent(targetState = showInlineLyrics, label = "DownloadButton") { showLyrics ->
                             if (showLyrics) {
                                 FilledIconButton(
@@ -2161,6 +2162,7 @@ fun BottomSheetPlayer(
                                 }
                             }
                         }
+                        }
                     }
                 } else {
                     // Sample the player background and keep this provider stable across recompositions.
@@ -2173,6 +2175,7 @@ fun BottomSheetPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                    if (!classicPages.showing) {
                     CompositionLocalProvider(
                         LocalAppBackdrop provides playerBackdrop,
                         LocalBackdropLoopBucket provides if (videoCanvasActive) loopBucketProvider else null,
@@ -2275,6 +2278,9 @@ fun BottomSheetPlayer(
                             }
                         }
                     }
+                    }
+                    } else {
+                        Spacer(Modifier.height(42.dp))
                     }
                     }
                 }

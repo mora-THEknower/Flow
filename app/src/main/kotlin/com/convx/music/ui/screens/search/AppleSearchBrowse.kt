@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -88,7 +89,9 @@ class AppleSearchViewModel : ViewModel() {
     init {
         viewModelScope.launch(Dispatchers.IO) {
             YouTube.moodAndGenres().onSuccess { sections ->
-                _categories.value = sections.flatMap { it.items }.distinctBy { it.endpoint.browseId + it.endpoint.params }
+                _categories.value = sections.flatMap { it.items }
+                .filter { it.title.isNotBlank() }
+                .distinctBy { it.endpoint.browseId + it.endpoint.params }
             }
         }
     }
@@ -195,10 +198,21 @@ internal fun CategoryTile(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight()
-                    .fillMaxWidth(0.72f)
+                    .fillMaxWidth(0.85f)
                     .graphicsLayer {
                         compositingStrategy = CompositingStrategy.Offscreen
                         blendMode = BlendMode.Multiply
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                0f to Color.Transparent,
+                                0.38f to Color.Black,
+                                1f to Color.Black,
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
                     },
             )
             // Lifts the duotone's highlights back toward the tile colour.
