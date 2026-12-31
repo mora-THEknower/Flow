@@ -113,6 +113,11 @@ fun LoginScreen(
             factory = { webViewContext ->
                 WebView(webViewContext).apply {
                     webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView,
+                            request: android.webkit.WebResourceRequest,
+                        ): Boolean = request.url.scheme != "https"
+
                         override fun onPageFinished(view: WebView, url: String?) {
                             loadUrl("javascript:Android.onRetrieveVisitorData(window.yt.config_.VISITOR_DATA)")
                             loadUrl("javascript:Android.onRetrieveDataSyncId(window.yt.config_.DATASYNC_ID)")
@@ -209,6 +214,11 @@ fun LoginScreen(
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
+                        allowFileAccess = false
+                        allowContentAccess = false
+                        mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        @Suppress("DEPRECATION")
+                        saveFormData = false
                         setSupportZoom(true)
                         builtInZoomControls = true
                         displayZoomControls = false

@@ -80,6 +80,9 @@ object SpotifyAuth {
         try {
             view.settings.javaScriptEnabled = true
             view.settings.domStorageEnabled = true
+            view.settings.allowFileAccess = false
+            view.settings.allowContentAccess = false
+            view.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             // The desktop player boots the token client even on phones; the
             // mobile landing page can show an app download prompt instead.
             view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"

@@ -516,6 +516,11 @@ private fun SpotifyLoginSheet(
                         cookieManager.setAcceptThirdPartyCookies(this, true)
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        @Suppress("DEPRECATION")
+                        settings.saveFormData = false
                         settings.setSupportZoom(true)
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
@@ -548,6 +553,12 @@ private fun SpotifyLoginSheet(
                                     val spDc = cookies["sp_dc"].orEmpty()
                                     if (spDc.isNotBlank()) {
                                         captured = true
+                                        webView?.apply {
+                                            stopLoading()
+                                            clearHistory()
+                                            clearCache(true)
+                                            clearFormData()
+                                        }
                                         onCookiesCaptured(spDc, cookies["sp_key"].orEmpty())
                                         return true
                                     }
@@ -558,7 +569,17 @@ private fun SpotifyLoginSheet(
                             override fun shouldOverrideUrlLoading(
                                 view: WebView,
                                 request: WebResourceRequest,
-                            ): Boolean = request.url.scheme != "https"
+                            ): Boolean {
+                                val uri = request.url
+                                if (uri.scheme != "https") return true
+                                val host = uri.host?.lowercase().orEmpty()
+                                val allowed = host == "spotify.com" || host.endsWith(".spotify.com") ||
+                                    host.endsWith(".spotifycdn.com") || host.endsWith(".scdn.co") ||
+                                    host == "accounts.google.com" || host.endsWith(".gstatic.com") ||
+                                    host.endsWith(".recaptcha.net") || host == "challenges.cloudflare.com" ||
+                                    host == "appleid.apple.com" || host == "www.facebook.com" || host == "m.facebook.com"
+                                return request.isForMainFrame && !allowed
+                            }
 
                             override fun onPageStarted(
                                 view: WebView,

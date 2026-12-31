@@ -41,7 +41,7 @@ private const val RUBBER_SETTLE_NS = 1_000_000_000L
 private const val RUBBER_DONE_NS = RUBBER_SETTLE_NS + RUBBER_STEP_MS * RUBBER_MAX_STEPS * NANOS_PER_MS
 
 /** Longer scrolls than this fraction of the viewport are a jump, not a nudge, and glide instead. */
-private const val RUBBER_MAX_VIEWPORT = 0.9f
+private const val RUBBER_MAX_VIEWPORT = 0.45f
 
 internal fun lyricCenterDistance(start: Int, end: Int, itemOffset: Int, itemSize: Int): Float =
     itemOffset + itemSize / 2f - (start + end) / 2f

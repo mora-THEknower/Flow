@@ -36,8 +36,8 @@ private const val BASE_GAIN = 1.8f
 private const val EXPOSURE_GAIN = 0.7f
 private const val WIDE_GAIN = 0.65f
 private const val EXPOSURE_DIM = 0.4f
-private const val EXPOSURE_STEPS = 16
-private const val STRENGTH_STEPS = 32
+private const val EXPOSURE_STEPS = 8
+private const val STRENGTH_STEPS = 16
 
 /**
  * Bloom for the sung words: only pixels near full brightness are blurred at two
@@ -61,7 +61,7 @@ internal fun Modifier.lyricGlow(
     val cache = remember(density, preserveBrightness, glowColor) { GlowCache(density, preserveBrightness, glowColor) }
     return graphicsLayer {
         val light = strength().coerceIn(0f, 1f)
-        renderEffect = if (light > 0f) cache.effectFor(exposure(), light) else null
+        renderEffect = if (light > 0.02f) cache.effectFor(exposure(), light) else null
     }
 }
 

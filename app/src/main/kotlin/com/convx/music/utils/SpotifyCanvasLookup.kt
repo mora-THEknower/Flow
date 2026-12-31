@@ -51,7 +51,8 @@ object SpotifyCanvasLookup {
 
     private suspend fun token(context: Context): SpotifyInternalToken? = mutex.withLock {
         val raw = context.dataStore.data.first()[SpotifySessionKey]?.takeIf(String::isNotBlank) ?: return@withLock null
-        val cookies = json.decodeFromString<StoredCookies>(raw).takeIf { it.spDc.isNotBlank() } ?: return@withLock null
+        val decrypted = LocalKeystoreVault.decrypt(raw).takeIf(String::isNotBlank) ?: return@withLock null
+        val cookies = json.decodeFromString<StoredCookies>(decrypted).takeIf { it.spDc.isNotBlank() } ?: return@withLock null
         cached?.takeIf { (spDc, t) ->
             spDc == cookies.spDc && t.clientId.isNotBlank() &&
                 t.accessTokenExpirationTimestampMs > System.currentTimeMillis() + 30_000

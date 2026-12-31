@@ -7,8 +7,12 @@ package com.convx.music
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -21,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.convx.music.ui.screens.navigationBuilder
@@ -28,7 +33,21 @@ import com.convx.music.ui.utils.Motion
 import com.convx.music.ui.utils.isMorphRoute
 import kotlinx.coroutines.launch
 
-/** The app's NavHost: push/pop motion plus the destination graph. */
+private val PrimaryTabRoutes = setOf("home", "radio", "library", "explore", "search_input")
+
+private fun isPrimaryTab(route: String?): Boolean = route != null && route in PrimaryTabRoutes
+
+private fun applePushSpring() = spring<IntOffset>(
+    dampingRatio = 0.88f,
+    stiffness = 420f,
+    visibilityThreshold = IntOffset(1, 1),
+)
+
+private fun appleTabFadeIn() = tween<Float>(durationMillis = 220, easing = Motion.PushEasing)
+private fun appleTabFadeOut() = tween<Float>(durationMillis = 150, easing = Motion.PushEasing)
+private fun appleTabScaleSpring() = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)
+
+/** The app's NavHost: silky Apple-spring push/pop motion plus non-flashing tab transitions. */
 @OptIn(
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
@@ -46,45 +65,48 @@ fun AppNavHost(
     accountName: String,
     onAccountClick: () -> Unit,
 ) {
-    // NavHost with animations (Material 3 Expressive style)
     NavHost(
         navController = navController,
-        // Which tab this opens on (launch shortcut / the
-        // default-open-tab preference) -- passed in by the caller.
         startDestination = startDestination,
-        // The incoming screen slides a full width while the outgoing
-        // screen moves a third of that distance and dims. Both use the
-        // same curve to keep the parallax in sync.
         enterTransition = {
-            slideInHorizontally(if (isMorphRoute(targetState.destination.route)) Motion.artwork() else Motion.push()) { it }
-        },
-        exitTransition = {
-            // A destination that grows out of one of this
-            // screen's tiles must not slide it away underneath:
-            // the tile is the thing the next screen is coming
-            // out of, so this one holds still and dims.
-            if (isMorphRoute(targetState.destination.route)) {
-                fadeOut(Motion.artwork(), targetAlpha = 0.7f)
-            } else {
-                slideOutHorizontally(Motion.push()) {
-                    Motion.parallaxOffset(it)
-                } + fadeOut(Motion.push(), targetAlpha = Motion.PushDimAlpha)
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeIn(appleTabFadeIn()) + scaleIn(initialScale = 0.97f, animationSpec = appleTabScaleSpring())
+                isMorphRoute(targetState.destination.route) ->
+                    slideInHorizontally(Motion.artwork()) { it }
+                else ->
+                    slideInHorizontally(applePushSpring()) { it }
             }
         },
-        // The screen underneath eases back from its parallax offset while the leaving one slides off,
-        // so back mirrors the push. The incoming screen stays opaque to avoid a transparent overlap.
+        exitTransition = {
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeOut(appleTabFadeOut()) + scaleOut(targetScale = 0.985f, animationSpec = appleTabFadeOut())
+                isMorphRoute(targetState.destination.route) ->
+                    fadeOut(Motion.artwork(), targetAlpha = 0.7f)
+                else ->
+                    slideOutHorizontally(applePushSpring()) { Motion.parallaxOffset(it) } +
+                        fadeOut(tween(220, easing = Motion.PushEasing), targetAlpha = Motion.PushDimAlpha)
+            }
+        },
         popEnterTransition = {
-            if (isMorphRoute(initialState.destination.route)) {
-                EnterTransition.None
-            } else {
-                slideInHorizontally(Motion.push()) { Motion.parallaxOffset(-it) }
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeIn(appleTabFadeIn()) + scaleIn(initialScale = 0.985f, animationSpec = appleTabScaleSpring())
+                isMorphRoute(initialState.destination.route) ->
+                    EnterTransition.None
+                else ->
+                    slideInHorizontally(applePushSpring()) { Motion.parallaxOffset(-it) }
             }
         },
         popExitTransition = {
-            if (isMorphRoute(initialState.destination.route)) {
-                fadeOut(Motion.artwork())
-            } else {
-                slideOutHorizontally(Motion.push()) { it } + fadeOut(Motion.push())
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeOut(appleTabFadeOut()) + scaleOut(targetScale = 0.97f, animationSpec = appleTabFadeOut())
+                isMorphRoute(initialState.destination.route) ->
+                    fadeOut(Motion.artwork())
+                else ->
+                    slideOutHorizontally(applePushSpring()) { it } + fadeOut(tween(200, easing = Motion.PushEasing))
             }
         },
         modifier = Modifier.fillMaxSize(),

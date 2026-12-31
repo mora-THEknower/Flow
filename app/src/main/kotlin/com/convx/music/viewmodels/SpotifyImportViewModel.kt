@@ -118,17 +118,21 @@ class SpotifyImportViewModel(
 
     private suspend fun getSession(): SpotifySession? {
         val prefs = context.dataStore.data.first()
-        val sessionJson = prefs[SpotifySessionKey]
-        return if (!sessionJson.isNullOrBlank()) {
-            json.decodeFromString<SpotifySession>(sessionJson)
-        } else {
-            null
+        val raw = prefs[SpotifySessionKey] ?: return null
+        val sessionJson = com.convx.music.utils.LocalKeystoreVault.decrypt(raw)
+        if (sessionJson.isBlank()) return null
+        val session = runCatching { json.decodeFromString<SpotifySession>(sessionJson) }.getOrNull() ?: return null
+        // Seamlessly migrate legacy plaintext Spotify sessions into AES-256-GCM vault.
+        if (!com.convx.music.utils.LocalKeystoreVault.isEncrypted(raw)) {
+            runCatching { saveSession(session) }
         }
+        return session
     }
 
     private suspend fun saveSession(session: SpotifySession) {
+        val encrypted = com.convx.music.utils.LocalKeystoreVault.encrypt(json.encodeToString(session))
         context.dataStore.edit { prefs ->
-            prefs[SpotifySessionKey] = json.encodeToString(session)
+            prefs[SpotifySessionKey] = encrypted
         }
     }
 

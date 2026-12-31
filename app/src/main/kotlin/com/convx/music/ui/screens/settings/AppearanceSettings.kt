@@ -44,6 +44,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import com.convx.music.ui.ios.compat.SegmentedButton
+import com.convx.music.ui.ios.compat.SingleChoiceSegmentedButtonRow
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -1019,31 +1022,23 @@ fun ColumnScope.LyricsAnimationSheetContent() {
                         color = IosTheme.colors.label,
                         modifier = Modifier.weight(1f),
                     )
-                    Row(
-                        Modifier
-                            .clip(ContinuousCapsule())
-                            .background(IosTheme.colors.secondarySystemFill)
-                            .padding(3.dp),
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.width(204.dp),
                     ) {
                         LyricsPosition.entries.forEach { p ->
-                            val active = p == position
-                            Text(
-                                text = when (p) {
-                                    LyricsPosition.LEFT -> stringResource(R.string.left)
-                                    LyricsPosition.CENTER -> stringResource(R.string.center)
-                                    LyricsPosition.RIGHT -> stringResource(R.string.right)
+                            SegmentedButton(
+                                selected = p == position,
+                                onClick = { onPositionChange(p) },
+                                label = {
+                                    Text(
+                                        text = when (p) {
+                                            LyricsPosition.LEFT -> stringResource(R.string.left)
+                                            LyricsPosition.CENTER -> stringResource(R.string.center)
+                                            LyricsPosition.RIGHT -> stringResource(R.string.right)
+                                        },
+                                        maxLines = 1,
+                                    )
                                 },
-                                color = if (active) Color.White else IosTheme.colors.label,
-                                style = IosTheme.typography.footnote,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .clip(ContinuousCapsule())
-                                    .background(if (active) selectedColor else Color.Transparent)
-                                    .clickable { onPositionChange(p) }
-                                    .defaultMinSize(minHeight = 34.dp)
-                                    .wrapContentHeight(Alignment.CenterVertically)
-                                    .padding(horizontal = 12.dp),
                             )
                         }
                     }

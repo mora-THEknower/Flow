@@ -165,9 +165,14 @@ private fun AppIconTile(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(28))
-                .background(colorResource(R.color.ic_launcher_tile))
                 .border(borderWidth, borderColor, RoundedCornerShape(28)),
         ) {
+            Image(
+                painter = painterResource(icon.previewBgRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
             Image(
                 painter = painterResource(icon.previewRes),
                 contentDescription = null,

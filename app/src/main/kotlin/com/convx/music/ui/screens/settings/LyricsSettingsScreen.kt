@@ -45,11 +45,12 @@ import com.convx.music.ui.component.ColorPickerDialog
 import com.convx.music.ui.component.lyricsStyleLabel
 import androidx.compose.runtime.saveable.rememberSaveable
 
-/** Lyrics look: glow and the two blur modes. Kept apart from the animation style and text layout. */
+/** Minimalist lyrics look & sources screen: calm 3-group layout with progressive disclosure. */
 @Composable
 fun LyricsSettingsScreen(navController: NavController) {
     val (animationStyle, selectAnimationStyle) = rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.FLAMINGO)
     var showStyleDialog by rememberSaveable { mutableStateOf(false) }
+    var showApiKeyField by rememberSaveable { mutableStateOf(false) }
     if (showStyleDialog) {
         EnumDialog(
             onDismiss = { showStyleDialog = false },
@@ -62,7 +63,13 @@ fun LyricsSettingsScreen(navController: NavController) {
     }
     val context = androidx.compose.ui.platform.LocalContext.current
     val credentials = remember(context) { context.getSharedPreferences("lyrics_credentials", android.content.Context.MODE_PRIVATE) }
-    var paxKey by remember { mutableStateOf(credentials.getString("paxsenix_api_key", "").orEmpty()) }
+    var paxKey by remember {
+        mutableStateOf(
+            com.convx.music.utils.LocalKeystoreVault.decrypt(
+                credentials.getString("paxsenix_api_key", "").orEmpty()
+            )
+        )
+    }
     val (glow, onGlowChange) = rememberPreference(LyricsGlowEffectKey, defaultValue = true)
     val (brightSingingWords, onBrightSingingWordsChange) = rememberPreference(FlamingoBrightSingingWordsKey, defaultValue = true)
     val (wordSwell, onWordSwellChange) = rememberPreference(FlamingoWordSwellKey, defaultValue = true)
@@ -90,93 +97,108 @@ fun LyricsSettingsScreen(navController: NavController) {
     }
 
     SettingsPage(navController = navController, title = stringResource(R.string.lyrics), horizontalPadding = 16.dp) {
-        IosSettingsGroup(title = stringResource(R.string.lyrics_animation_style), items = listOf(
+        IosSettingsGroup(title = "Style", items = listOf(
             IosSettingsItem(
                 icon = painterResource(R.drawable.lyrics),
-                title = { Text(lyricsStyleLabel(animationStyle)) },
-                description = { Text(stringResource(R.string.lyrics_centered_scroll_description)) },
+                title = { Text(stringResource(R.string.lyrics_animation_style)) },
+                description = { Text(lyricsStyleLabel(animationStyle)) },
                 onClick = { showStyleDialog = true },
             ),
         ))
         LyricsFontSettings()
-        if (animationStyle == LyricsAnimationStyle.FLAMINGO) {
-            IosSettingsGroup(title = stringResource(R.string.lyrics_style_flamingo), items = listOf(
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.lyrics),
-                    title = { Text(stringResource(R.string.flamingo_bright_singing_words)) },
-                    description = { Text(stringResource(R.string.flamingo_bright_singing_words_desc)) },
-                    trailingContent = { Switch(checked = brightSingingWords, onCheckedChange = onBrightSingingWordsChange) },
-                    onClick = { onBrightSingingWordsChange(!brightSingingWords) },
-                ),
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.lyrics),
-                    title = { Text(stringResource(R.string.flamingo_word_swell)) },
-                    description = { Text(stringResource(R.string.flamingo_word_swell_desc)) },
-                    trailingContent = { Switch(checked = wordSwell, onCheckedChange = onWordSwellChange) },
-                    onClick = { onWordSwellChange(!wordSwell) },
-                ),
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.palette),
-                    title = { Text(stringResource(R.string.flamingo_glow_color)) },
-                    description = { Text(stringResource(R.string.flamingo_glow_color_desc)) },
-                    trailingContent = {
-                        Box(
-                            Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(glowColor)
-                                .border(1.dp, Color.Gray, CircleShape),
-                        )
-                    },
-                    onClick = { showGlowColorPicker = true },
-                ),
-            ))
-        }
-        IosSettingsGroup(title = "Lyrics sources", items = listOf(
+        IosSettingsGroup(
+            title = "Effects",
+            items = buildList {
+                add(
+                    IosSettingsItem(
+                        icon = painterResource(R.drawable.sparks),
+                        title = { Text(stringResource(R.string.lyrics_glow_effect)) },
+                        trailingContent = { Switch(checked = glow, onCheckedChange = onGlowChange) },
+                        onClick = { onGlowChange(!glow) },
+                    ),
+                )
+                add(
+                    IosSettingsItem(
+                        icon = painterResource(R.drawable.sliders),
+                        title = { Text(stringResource(R.string.apple_music_lyrics_blur)) },
+                        trailingContent = { Switch(checked = appleBlur, onCheckedChange = onAppleBlurChange) },
+                        onClick = { onAppleBlurChange(!appleBlur) },
+                    ),
+                )
+                add(
+                    IosSettingsItem(
+                        icon = painterResource(R.drawable.tune),
+                        title = { Text(stringResource(R.string.standard_lyrics_blur)) },
+                        trailingContent = { Switch(checked = standardBlur, onCheckedChange = onStandardBlurChange) },
+                        onClick = { onStandardBlurChange(!standardBlur) },
+                    ),
+                )
+                if (animationStyle == LyricsAnimationStyle.FLAMINGO) {
+                    add(
+                        IosSettingsItem(
+                            icon = painterResource(R.drawable.lyrics),
+                            title = { Text(stringResource(R.string.flamingo_bright_singing_words)) },
+                            trailingContent = { Switch(checked = brightSingingWords, onCheckedChange = onBrightSingingWordsChange) },
+                            onClick = { onBrightSingingWordsChange(!brightSingingWords) },
+                        ),
+                    )
+                    add(
+                        IosSettingsItem(
+                            icon = painterResource(R.drawable.graphic_eq),
+                            title = { Text(stringResource(R.string.flamingo_word_swell)) },
+                            trailingContent = { Switch(checked = wordSwell, onCheckedChange = onWordSwellChange) },
+                            onClick = { onWordSwellChange(!wordSwell) },
+                        ),
+                    )
+                    add(
+                        IosSettingsItem(
+                            icon = painterResource(R.drawable.palette),
+                            title = { Text(stringResource(R.string.flamingo_glow_color)) },
+                            trailingContent = {
+                                Box(
+                                    Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(glowColor)
+                                        .border(1.dp, Color.Gray.copy(alpha = 0.5f), CircleShape),
+                                )
+                            },
+                            onClick = { showGlowColorPicker = true },
+                        ),
+                    )
+                }
+            },
+        )
+        IosSettingsGroup(title = "Sources", items = listOf(
             IosSettingsItem(
-                icon = painterResource(R.drawable.lyrics),
-                title = { Text("Provider order and availability") },
-                description = { Text("Drag to reorder sources and enable or disable each provider") },
+                icon = painterResource(R.drawable.list),
+                title = { Text("Provider order") },
+                description = { Text("Reorder or toggle lyrics sources") },
                 onClick = { navController.navigate("settings/content/advanced") },
             ),
-        ))
-        com.convx.music.ui.ios.compat.OutlinedTextField(
-            value = paxKey,
-            onValueChange = {
-                paxKey = it
-                credentials.edit().putString("paxsenix_api_key", it.trim()).apply()
-            },
-            label = { Text("PaxSenix API key") },
-            supportingText = { Text("Used by PaxSenix Spotify and Musixmatch sources") },
-            singleLine = true,
-            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-        )
-        IosSettingsGroup(
-            title = "Lyrics effects",
-            items = listOf(
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.lyrics),
-                    title = { Text(stringResource(R.string.lyrics_glow_effect)) },
-                    description = { Text(stringResource(R.string.lyrics_glow_effect_desc)) },
-                    trailingContent = { Switch(checked = glow, onCheckedChange = onGlowChange) },
-                    onClick = { onGlowChange(!glow) },
-                ),
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.lyrics),
-                    title = { Text(stringResource(R.string.apple_music_lyrics_blur)) },
-                    description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
-                    trailingContent = { Switch(checked = appleBlur, onCheckedChange = onAppleBlurChange) },
-                    onClick = { onAppleBlurChange(!appleBlur) },
-                ),
-                IosSettingsItem(
-                    icon = painterResource(R.drawable.lyrics),
-                    title = { Text(stringResource(R.string.standard_lyrics_blur)) },
-                    description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
-                    trailingContent = { Switch(checked = standardBlur, onCheckedChange = onStandardBlurChange) },
-                    onClick = { onStandardBlurChange(!standardBlur) },
-                ),
+            IosSettingsItem(
+                icon = painterResource(R.drawable.key),
+                title = { Text("PaxSenix API key") },
+                description = { Text(if (paxKey.isBlank()) "Optional" else "Configured") },
+                onClick = { showApiKeyField = !showApiKeyField },
             ),
-        )
+        ))
+        if (showApiKeyField) {
+            Spacer(Modifier.height(8.dp))
+            com.convx.music.ui.ios.compat.OutlinedTextField(
+                value = paxKey,
+                onValueChange = {
+                    paxKey = it
+                    val trimmed = it.trim()
+                    val encoded = if (trimmed.isEmpty()) "" else com.convx.music.utils.LocalKeystoreVault.encrypt(trimmed)
+                    credentials.edit().putString("paxsenix_api_key", encoded).apply()
+                },
+                label = { Text("PaxSenix API key") },
+                supportingText = { Text("For Spotify and Musixmatch sources") },
+                singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            )
+        }
         Spacer(Modifier.height(32.dp))
     }
 }

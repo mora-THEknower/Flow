@@ -44,6 +44,11 @@ object LyricsProviderSettings {
     fun initialize(context: Context, provider: LyricsProvider) {
         if (provider !is BitChordLyricsProvider) return
         val credentials = context.applicationContext.getSharedPreferences("lyrics_credentials", Context.MODE_PRIVATE)
-        PaxSenix.setApiKey(credentials.getString("paxsenix_api_key", "").orEmpty())
+        val raw = credentials.getString("paxsenix_api_key", "").orEmpty()
+        val key = com.convx.music.utils.LocalKeystoreVault.decrypt(raw)
+        if (raw.isNotBlank() && !com.convx.music.utils.LocalKeystoreVault.isEncrypted(raw)) {
+            credentials.edit().putString("paxsenix_api_key", com.convx.music.utils.LocalKeystoreVault.encrypt(key)).apply()
+        }
+        PaxSenix.setApiKey(key)
     }
 }

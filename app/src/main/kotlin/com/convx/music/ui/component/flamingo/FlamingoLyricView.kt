@@ -538,10 +538,12 @@ fun YosLyricView(
                     info.viewportStartOffset to info.viewportEndOffset
                 }.distinctUntilChanged().collectLatest { viewport ->
                     if (viewport == previousViewport) return@collectLatest
+                    val heightDelta = kotlin.math.abs((viewport.second - viewport.first) - (previousViewport.second - previousViewport.first))
                     previousViewport = viewport
-                    delay(140)
+                    if (heightDelta < 24 || isUserScrolling.value) return@collectLatest
+                    delay(180)
                     val anchor = focusedLyricAnchorIndex.value
-                    if (anchor >= 0 && enableLyricScroll.value) {
+                    if (anchor >= 0 && enableLyricScroll.value && !isUserScrolling.value) {
                         scrollState.followLyricLine(anchor + 1, rubber = rubber)
                     }
                 }
@@ -801,19 +803,20 @@ fun LazyItemScope.LyricItem(
 
                     ) {
 
-                        val blurValue = animateDpAsState(
-                            blur().dp, SnapSpec(delay = if (isTopLambda()) 260 else 0)
+        val blurValue = animateDpAsState(
+                            if (blur() <= 0.1f) 0.dp else blur().dp,
+                            tween(durationMillis = if (isTopLambda()) 220 else 140),
+                            label = "lyric_blur",
                         )
 
                         val blurModifier = remember(mainLyric) {
                             derivedStateOf {
-                                val thisBlur = blur()
-                                if (thisBlur == 0f) {
+                                val radius = blurValue.value
+                                if (radius <= 0.25.dp) {
                                     Modifier
                                 } else {
                                     Modifier.blur(
-                                        blurValue.value,
-
+                                        radius,
                                         edgeTreatment = BlurredEdgeTreatment.Unbounded,
                                     )
                                 }
@@ -960,25 +963,27 @@ fun LazyItemScope.LyricItem(
                                             .groupBy { wordsToDraw[it].lineIndex }
                                             .values
                                             .toList()
+                                        val useInlineWordGlow = glow && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S
+                                        val scalesBuffer = FloatArray(wordsToDraw.size)
+                                        val shiftsBuffer = FloatArray(wordsToDraw.size)
                                         val drawSingingWords: DrawScope.() -> Unit = {
-                                            val scales = FloatArray(wordsToDraw.size) { index ->
+                                            for (index in wordsToDraw.indices) {
                                                 val word = wordsToDraw[index]
-                                                balloonWordScale(word.percent(), word.durationMs, animateWords)
+                                                scalesBuffer[index] = balloonWordScale(word.percent(), word.durationMs, animateWords)
                                             }
-                                            val shifts = FloatArray(wordsToDraw.size)
                                             wordsByLine.fastForEach { indices ->
                                                 if (otherSide) {
                                                     var trailingExpansion = 0f
                                                     for (position in indices.indices.reversed()) {
                                                         val index = indices[position]
-                                                        shifts[index] = -trailingExpansion
-                                                        trailingExpansion += wordsToDraw[index].layout.size.width * (scales[index] - 1f)
+                                                        shiftsBuffer[index] = -trailingExpansion
+                                                        trailingExpansion += wordsToDraw[index].layout.size.width * (scalesBuffer[index] - 1f)
                                                     }
                                                 } else {
                                                     var leadingExpansion = 0f
                                                     indices.fastForEach { index ->
-                                                        shifts[index] = leadingExpansion
-                                                        leadingExpansion += wordsToDraw[index].layout.size.width * (scales[index] - 1f)
+                                                        shiftsBuffer[index] = leadingExpansion
+                                                        leadingExpansion += wordsToDraw[index].layout.size.width * (scalesBuffer[index] - 1f)
                                                     }
                                                 }
                                             }
@@ -987,8 +992,8 @@ fun LazyItemScope.LyricItem(
                                             val completedLineOffset = if (isCurrentLambda()) 0f else completedLineLift.value
                                             wordsToDraw.fastForEachIndexed { index, w ->
                                                 val percent = w.percent()
-                                                val origin = w.topLeft() + Offset(shifts[index], completedLineOffset)
-                                                val wordScale = scales[index]
+                                                val origin = w.topLeft() + Offset(shiftsBuffer[index], completedLineOffset)
+                                                val wordScale = scalesBuffer[index]
                                                 val pivotX = if (otherSide) w.layout.size.width.toFloat() else 0f
                                                 withTransform({
                                                     scale(
@@ -1001,9 +1006,9 @@ fun LazyItemScope.LyricItem(
                                                         textLayoutResult = w.layout,
                                                         topLeft = origin,
                                                         brush = sweepBrush(percent, w.spread, focusedColor, unfocusedColor),
-                                                        // RenderEffect blooms the swept, bright glyphs on API 31+.
-                                                        // Older Android versions get a matching word halo.
-                                                        shadow = if (glow) {
+                                                        // On API 31+, RenderEffect (.lyricGlow) already blooms the line on GPU;
+                                                        // skipping per-word shadow removes the double-blur bottleneck causing wipe lag.
+                                                        shadow = if (useInlineWordGlow) {
                                                             wordGlow(percent, glowColor, glowRadius, w.durationMs)
                                                         } else null,
                                                     )
