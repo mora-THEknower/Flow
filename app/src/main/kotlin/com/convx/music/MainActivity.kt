@@ -170,11 +170,8 @@ class MainActivity : ComponentActivity() {
                 }
         }
 
-        // Cold launch from the launcher only (WelcomeActivity hands off with this extra);
-        // notification/deep-link opens go straight to the app.
-        val playIntro = savedInstanceState == null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)
+        // Open directly into the app with no cold-start intro animation.
         setContent {
-            var showIntro by rememberSaveable { mutableStateOf(playIntro) }
             Box(Modifier.fillMaxSize()) {
                 AppRootContent(
                     activity = this@MainActivity,
@@ -187,7 +184,6 @@ class MainActivity : ComponentActivity() {
                     listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
                     observePlaylists = observePlaylists,
                 )
-                if (showIntro) com.convx.music.ui.component.ConvxIntro(onFinished = { showIntro = false })
             }
         }
         window.decorView.doOnPreDraw {

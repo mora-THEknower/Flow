@@ -62,6 +62,56 @@ object FlowLibraryBackup {
         return file.takeIf { it.isFile && it.length() > 2L }
     }
 
+    /** Returns total bytes occupied by leftover Flow 7.x binary audio/cache files (excludes `index.json`). */
+    fun legacyFlow7AudioSizeBytes(context: Context): Long {
+        val root = context.applicationContext.filesDir
+        var total = 0L
+        val downloadsDir = File(root, "downloads")
+        if (downloadsDir.isDirectory) {
+            downloadsDir.walkBottomUp().forEach { f ->
+                if (f.isFile && f.name != "index.json") total += f.length()
+            }
+        }
+        for (extra in listOf("contexts", "playlist-covers", "listening")) {
+            val d = File(root, extra)
+            if (d.isDirectory) {
+                d.walkBottomUp().forEach { if (it.isFile) total += it.length() }
+            }
+        }
+        return total
+    }
+
+    /** Deletes leftover Flow 7.x binary audio/cache files to reclaim app storage while keeping `downloads/index.json`. */
+    fun deleteLegacyFlow7Audio(context: Context): Long {
+        val root = context.applicationContext.filesDir
+        var freed = 0L
+        val downloadsDir = File(root, "downloads")
+        if (downloadsDir.isDirectory) {
+            downloadsDir.walkBottomUp().forEach { f ->
+                if (f.isFile && f.name != "index.json") {
+                    val len = f.length()
+                    if (f.delete()) freed += len
+                } else if (f.isDirectory && f != downloadsDir && f.list().isNullOrEmpty()) {
+                    f.delete()
+                }
+            }
+        }
+        for (extra in listOf("contexts", "playlist-covers", "listening")) {
+            val d = File(root, extra)
+            if (d.isDirectory) {
+                d.walkBottomUp().forEach { f ->
+                    if (f.isFile) {
+                        val len = f.length()
+                        if (f.delete()) freed += len
+                    } else if (f.isDirectory) {
+                        f.delete()
+                    }
+                }
+            }
+        }
+        return freed
+    }
+
     /** Normalizes Flow 7.x URIs / YouTube links to a clean YouTube video ID when possible. */
     fun normalizeTrackId(raw: String): String {
         val trimmed = raw.trim()

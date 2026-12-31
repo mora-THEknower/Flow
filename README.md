@@ -9,7 +9,7 @@
   </a>
   <img src="https://img.shields.io/badge/android-8.0%2B%20(API%2026)-111111?style=flat-square" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/abi-arm64--v8a%20%7C%20x86__64-111111?style=flat-square" alt="Universal ABI">
-  <img src="https://img.shields.io/github/license/mora-THEknower/Flow?style=flat-square&color=111111" alt="GPL-3.0">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-111111?style=flat-square" alt="GPL-3.0">
   <br><br>
   <a href="https://github.com/mora-THEknower/Flow/releases/latest"><strong>Download APK</strong></a>
   &nbsp;&middot;&nbsp;

@@ -123,6 +123,7 @@ fun BackupAndRestore(
         }
     }
     val flow7Detected = remember { FlowLibraryBackup.detectFlow7Index(context) }
+    var legacyAudioBytes by remember { mutableStateOf(FlowLibraryBackup.legacyFlow7AudioSizeBytes(context)) }
     val exportJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
@@ -229,6 +230,27 @@ fun BackupAndRestore(
                                     "Imported ${res.playlistCount} Flow 7.x playlists (${res.trackCount} songs)"
                                 } else "No importable Flow 7.x playlists found"
                                 android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                )
+            ) else emptyList()
+            + if (legacyAudioBytes > 0L) listOf(
+                IosSettingsItem(
+                    title = { Text("Clean Legacy Flow 7.x Data") },
+                    description = {
+                        val mb = String.format(java.util.Locale.US, "%.1f", legacyAudioBytes / (1024.0 * 1024.0))
+                        Text("Frees $mb MB of unused Flow 7.x audio & cache (keeps playlist index)")
+                    },
+                    icon = painterResource(R.drawable.delete),
+                    onClick = {
+                        coroutineScope.launch(Dispatchers.IO) {
+                            val freed = FlowLibraryBackup.deleteLegacyFlow7Audio(context)
+                            val remaining = FlowLibraryBackup.legacyFlow7AudioSizeBytes(context)
+                            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                legacyAudioBytes = remaining
+                                val mb = String.format(java.util.Locale.US, "%.1f", freed / (1024.0 * 1024.0))
+                                android.widget.Toast.makeText(context, "Freed $mb MB of legacy Flow 7.x data", android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     }
