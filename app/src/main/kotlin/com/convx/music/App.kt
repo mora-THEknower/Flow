@@ -75,6 +75,7 @@ class App : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        instanceOrNull = applicationContext
         startKoin {
             androidContext(this@App)
             modules(appModules)
@@ -403,6 +404,10 @@ class App : Application(), SingletonImageLoader.Factory {
     }
 
     companion object {
+        @Volatile
+        var instanceOrNull: Context? = null
+            private set
+
         /** MMKV file backing [authSeed]. Cache only — DataStore owns these values. */
         private const val AUTH_CACHE_ID = "auth_seed"
 

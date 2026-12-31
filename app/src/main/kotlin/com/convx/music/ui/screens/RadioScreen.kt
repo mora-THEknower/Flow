@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import com.convx.music.ui.utils.appleUnlockEntrance
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.aspectRatio
@@ -213,12 +214,16 @@ fun RadioScreen(
                     item(key = "radio_recent_title", span = { GridItemSpan(maxLineSpan) }) {
                         NavigationTitle(title = recentTitle)
                     }
-                    gridItems(songs.orEmpty(), key = { "radio_seed_${it.id}" }) { song ->
-                        RadioStationCard(
-                            song = song,
-                            onClick = { navController.navigate(song.radioStationRoute()) },
-                            onPlay = { playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata())) },
-                        )
+                    val radioSongs = songs.orEmpty()
+                    items(radioSongs.size, key = { "radio_seed_${radioSongs[it].id}" }) { idx ->
+                        val song = radioSongs[idx]
+                        Box(if (idx < 8) Modifier.appleUnlockEntrance(idx) else Modifier) {
+                            RadioStationCard(
+                                song = song,
+                                onClick = { navController.navigate(song.radioStationRoute()) },
+                                onPlay = { playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata())) },
+                            )
+                        }
                     }
                 }
             }

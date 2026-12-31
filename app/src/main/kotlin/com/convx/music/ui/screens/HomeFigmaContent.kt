@@ -6,6 +6,7 @@
 package com.convx.music.ui.screens
 
 import com.convx.music.ui.utils.plusStart
+import com.convx.music.ui.utils.appleUnlockEntrance
 import com.convx.music.ui.utils.bleedStart
 import com.convx.music.ui.component.sf
 import com.convx.music.ui.component.SymbolIcon
@@ -97,6 +98,7 @@ internal fun LazyListScope.figmaHomeContent(
         route = "charts_screen",
         items = topPicks,
         hero = true,
+        cascadeIndex = 1,
     )
     figmaRail(
         deps = deps,
@@ -106,6 +108,7 @@ internal fun LazyListScope.figmaHomeContent(
         title = newReleaseTitle,
         route = "new_release",
         items = newReleaseAlbums,
+        cascadeIndex = 2,
     )
     figmaRail(
         deps = deps,
@@ -115,6 +118,7 @@ internal fun LazyListScope.figmaHomeContent(
         title = trendingTitle,
         route = "charts_screen",
         items = trending,
+        cascadeIndex = 3,
     )
 }
 
@@ -128,6 +132,7 @@ internal fun LazyListScope.figmaRail(
     route: String,
     items: List<YTItem>,
     hero: Boolean = false,
+    cascadeIndex: Int = 0,
 ) {
     if (items.isEmpty()) return
     if (!hero && items.isSongShelf()) {
@@ -155,7 +160,11 @@ internal fun LazyListScope.figmaRail(
         val gs = rememberGridSpacing()
         val prefs = LocalItemPrefs.current
         val railState = rememberLazyListState()
-        Column(Modifier.animateItem()) {
+        Column(
+            Modifier
+                .appleUnlockEntrance(cascadeIndex)
+                .animateItem(),
+        ) {
         if (hero) {
             // Keep the hero title close to the cards without regular section spacing.
             CompositionLocalProvider(

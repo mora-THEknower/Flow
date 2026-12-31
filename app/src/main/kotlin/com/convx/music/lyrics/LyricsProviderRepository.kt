@@ -93,7 +93,7 @@ class LyricsProviderRepository(private val context: Context) {
         val key = Key(SongKey(id, title, artist, duration, album), provider.id)
         val attempt = synchronized(lock) {
             val existing = attempts[key]
-            val ttl = if (existing?.status == LyricsProviderStatus.NOT_FOUND) 120_000L else 600_000L
+            val ttl = if (existing?.status == LyricsProviderStatus.NOT_FOUND) 15_000L else 600_000L
             if (existing != null && (existing.work.isActive ||
                     (existing.status != LyricsProviderStatus.FAILED && now() - existing.completedAt < ttl))) {
                 existing

@@ -207,13 +207,23 @@ class DownloadUtil(
         quality: AudioQuality = audioQuality,
     ): YTPlayerUtils.PlaybackData =
         runBlocking(Dispatchers.IO) {
-            YTPlayerUtils.playerResponseForPlayback(
+            val primary = YTPlayerUtils.playerResponseForPlayback(
                 mediaId,
                 audioQuality = quality,
                 connectivityManager = connectivityManager,
                 context = appContext,
                 allowLossless = true,
                 preferAac = preferAac,
+            )
+            if (primary.isSuccess || !preferAac) return@runBlocking primary
+            // Retry without AAC preference if YouTube rejects or omits an AAC format.
+            YTPlayerUtils.playerResponseForPlayback(
+                mediaId,
+                audioQuality = quality,
+                connectivityManager = connectivityManager,
+                context = appContext,
+                allowLossless = true,
+                preferAac = false,
             )
         }.getOrThrow()
 
@@ -319,7 +329,15 @@ class DownloadUtil(
     private fun downloadStreamUrl(playbackData: YTPlayerUtils.PlaybackData): String = when {
         playbackData.isHlsStream || playbackData.isDashStream -> HlsJoinDataSource.uriFor(playbackData.streamUrl).toString()
         playbackData.isSaavnStream || playbackData.isTidalStream || playbackData.isSpineStream -> playbackData.streamUrl
-        else -> "${playbackData.streamUrl}&range=0-${playbackData.format.contentLength ?: 10_000_000}"
+        else -> {
+            val base = playbackData.streamUrl
+            val len = playbackData.format.contentLength
+            when {
+                base.contains("range=", ignoreCase = true) || len == null || len <= 0L -> base
+                base.contains('?') -> "$base&range=0-$len"
+                else -> "$base?range=0-$len"
+            }
+        }
     }
 
     // Separate joined HLS bytes from any cached YouTube rendition.

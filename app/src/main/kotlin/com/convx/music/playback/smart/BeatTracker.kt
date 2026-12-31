@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Ported from Orchard (https://github.com/SFG5453/Orchard).
  *
  * Copyright (C) 2026 SFG545 (original Orchard implementation)
@@ -58,11 +58,13 @@ class BeatTracker(private val context: Context) {
             session?.let { return it }
             return runCatching {
                 File(context.filesDir, STALE_MODEL_ASSET).delete()
-                val file = File(context.filesDir, MODEL_ASSET)
+                val file = com.convx.music.ai.LyraModelManager.fileFor(
+                    context,
+                    com.convx.music.ai.LyraModelManager.Pack.BEAT_TRACKER,
+                )
                 if (!file.exists() || file.length() == 0L) {
-                    context.assets.open(MODEL_ASSET).use { input ->
-                        file.outputStream().use { output -> input.copyTo(output) }
-                    }
+                    // Model is downloaded on demand via Lyra AI Packs in Settings.
+                    return@runCatching null
                 }
                 val options = OrtSession.SessionOptions().apply {
                     setIntraOpNumThreads(INFERENCE_THREADS)

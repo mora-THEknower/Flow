@@ -1,13 +1,77 @@
-# App-code baseline profile.
-#
-# The APK shipped only the libraries' profiles, so every Convx method ran interpreted and
-# JIT-compiled through launch and the first scrolls (traced on SM-M346B: status=verify,
-# JIT thread busy 4.3s of the first 4s). Sideloaded installs have no Play cloud profile,
-# so profileinstaller (bundled via Compose) installs this one and dexopt compiles it.
-#
-# ponytail: wildcards mark the whole app hot; replace with a Macrobenchmark-generated
-# profile (launch + Home scroll + open player) if odex size or install-time dexopt matters.
-HSPLcom/convx/music/**->**(**)**
-Lcom/convx/music/**;
-HSPLcom/music/innertube/**->**(**)**
-Lcom/music/innertube/**;
+# Flow 8.0 Focused Baseline Profile (Cold Start + Home + Tabs + Player + Lyrics)
+# Replaces blanket wildcard rule so ART keeps hot/cold separation sharp and fast.
+
+# Startup & AndroidX initializers
+Landroidx/startup/InitializationProvider;
+Landroidx/startup/AppInitializer;
+Landroidx/profileinstaller/ProfileInstallerInitializer;
+Landroidx/profileinstaller/ProfileInstaller;
+Landroidx/lifecycle/ProcessLifecycleInitializer;
+
+# App lifecycle & shell
+HSPLcom/convx/music/App;-><init>()V
+HSPLcom/convx/music/App;->onCreate()V
+HSPLcom/convx/music/WelcomeActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/convx/music/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/convx/music/MainActivity;->onStart()V
+HSPLcom/convx/music/AppRootContentKt;->**(**)**
+HSPLcom/convx/music/AppNavHostKt;->**(**)**
+Lcom/convx/music/App;
+Lcom/convx/music/WelcomeActivity;
+Lcom/convx/music/MainActivity;
+Lcom/convx/music/AppRootContentKt;
+Lcom/convx/music/AppNavHostKt;
+
+# Motion, frame pacing & glass backdrop hot path
+HSPLcom/convx/music/ui/utils/DisplayFramePacing;->applyHighestRefreshRate(Landroid/app/Activity;)V
+HSPLcom/convx/music/ui/utils/AppleFluidMotion;->**(**)**
+HSPLcom/convx/music/ui/utils/RevealNode;->**(**)**
+HSPLcom/convx/music/ui/utils/Motion;->**(**)**
+HSPLcom/convx/music/ui/component/backdrop/backdrops/NavTransitionFreeze;->**(**)**
+HSPLcom/convx/music/ui/component/backdrop/backdrops/LayerBackdropModifierKt;->**(**)**
+Lcom/convx/music/ui/utils/DisplayFramePacing;
+Lcom/convx/music/ui/utils/AppleFluidMotion;
+Lcom/convx/music/ui/utils/RevealNode;
+Lcom/convx/music/ui/utils/RevealElement;
+Lcom/convx/music/ui/component/FloatingNavBarKt;
+Lcom/convx/music/ui/component/ScreenChromeKt;
+Lcom/convx/music/ui/component/TopFadeBlurKt;
+Lcom/convx/music/ui/component/IosSettingsGroupKt;
+
+# Core tabs & scrolling cards
+HSPLcom/convx/music/ui/screens/HomeScreenKt;->**(**)**
+HSPLcom/convx/music/ui/screens/HomeFigmaContentKt;->**(**)**
+HSPLcom/convx/music/ui/screens/ExploreScreenKt;->**(**)**
+HSPLcom/convx/music/ui/screens/RadioScreenKt;->**(**)**
+HSPLcom/convx/music/ui/screens/library/apple/AppleLibraryScreenKt;->**(**)**
+HSPLcom/convx/music/ui/component/ItemsKt;->**(**)**
+HSPLcom/convx/music/ui/component/NavigationTitleKt;->**(**)**
+Lcom/convx/music/ui/screens/HomeScreenKt;
+Lcom/convx/music/ui/screens/HomeFigmaContentKt;
+Lcom/convx/music/ui/screens/ExploreScreenKt;
+Lcom/convx/music/ui/screens/RadioScreenKt;
+Lcom/convx/music/ui/screens/library/apple/AppleLibraryScreenKt;
+Lcom/convx/music/ui/component/ItemsKt;
+
+# Player, mini-player & lyrics hot path
+HSPLcom/convx/music/ui/player/MiniPlayerKt;->**(**)**
+HSPLcom/convx/music/ui/player/PlayerKt;->**(**)**
+HSPLcom/convx/music/ui/component/LyricsKt;->**(**)**
+HSPLcom/convx/music/ui/component/FlamingoLyricsKt;->**(**)**
+HSPLcom/convx/music/ui/component/flamingo/FlamingoLyricViewKt;->**(**)**
+HSPLcom/convx/music/ui/component/flamingo/SweepBrushKt;->**(**)**
+HSPLcom/convx/music/ui/component/flamingo/LyricsGlowKt;->**(**)**
+HSPLcom/convx/music/ui/component/LyricsFollowScrollKt;->**(**)**
+Lcom/convx/music/ui/component/flamingo/FlamingoLyricViewKt;
+Lcom/convx/music/ui/component/flamingo/SweepBrushKt;
+Lcom/convx/music/ui/component/flamingo/LyricsGlowKt;
+
+# Playback, networking & database core
+HSPLcom/convx/music/playback/MusicService;->**(**)**
+HSPLcom/convx/music/playback/PlayerConnection;->**(**)**
+Lcom/convx/music/playback/MusicService;
+Lcom/convx/music/db/MusicDatabase;
+Lcom/convx/music/db/DatabaseDao_Impl;
+Lcom/music/innertube/YouTube;
+Lcom/music/innertube/InnerTube;
+Lcom/convx/music/utils/LocalKeystoreVault;

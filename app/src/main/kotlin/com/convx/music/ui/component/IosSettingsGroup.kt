@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import com.convx.music.ui.utils.appleUnlockEntrance
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,12 +54,25 @@ import com.convx.music.ui.ios.foundation.LocalIosTextStyle
 fun IosSettingsGroup(
     title: String? = null,
     items: List<IosSettingsItem>,
+    cascadeIndex: Int? = null,
 ) {
     val colors = IosTheme.colors
+    val cascadeScope = com.convx.music.ui.utils.LocalUnlockCascade.current
+    val resolvedIndex = remember(cascadeIndex) { cascadeIndex ?: cascadeScope?.nextIndex() }
 
     Column(
         Modifier
             .fillMaxWidth()
+            .then(
+                if (resolvedIndex != null) {
+                    Modifier.appleUnlockEntrance(
+                        index = resolvedIndex,
+                        scopeKey = cascadeScope?.scopeKey ?: "settings",
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .animateContentSize(animationSpec = tween(durationMillis = 220)),
     ) {
         title?.let {

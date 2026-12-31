@@ -460,6 +460,7 @@ fun YosLyricView(
 
                                 subTextSize = uiConfig.subTextSize,
                                 blur = { blur.value },
+                                isScrolling = { scrollState.isScrollInProgress },
                                 mainTextBasicColor,
                                 subTextBasicColor,
                                 otherSide = otherSide,
@@ -644,6 +645,7 @@ fun LazyItemScope.LyricItem(
 
     subTextSize: Int,
     blur: () -> Float,
+    isScrolling: () -> Boolean,
 
     mainTextBasicColor: Color,
     subTextBasicColor: Color,
@@ -681,9 +683,17 @@ fun LazyItemScope.LyricItem(
         if (launch.value) {
             LaunchedEffect(isCurrentLambda()) {
                 liveTime.intValue = liveTimeLambda()
-                if (isCurrentLambda()) while (true) {
-                    androidx.compose.runtime.withFrameNanos { }
-                    liveTime.intValue = liveTimeLambda()
+                if (isCurrentLambda()) {
+                    var lastTickNs = 0L
+                    while (true) {
+                        androidx.compose.runtime.withFrameNanos { now ->
+                            // Pace word-wipe invalidations to ~60 Hz so 120–144 Hz screens stay cool & jank-free.
+                            if (now - lastTickNs >= com.convx.music.ui.utils.DisplayFramePacing.LYRICS_MIN_INTERVAL_NS) {
+                                lastTickNs = now
+                                liveTime.intValue = liveTimeLambda()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -803,20 +813,21 @@ fun LazyItemScope.LyricItem(
 
                     ) {
 
-        val blurValue = animateDpAsState(
-                            if (blur() <= 0.1f) 0.dp else blur().dp,
-                            tween(durationMillis = if (isTopLambda()) 220 else 140),
-                            label = "lyric_blur",
-                        )
-
+                        // Quantized static blur tiers eliminate per-frame RenderEffect Gaussian blur storms
+                        // on 90–120 Hz screens (e.g. Galaxy S26+); blur also suspends while scrolling.
                         val blurModifier = remember(mainLyric) {
                             derivedStateOf {
-                                val radius = blurValue.value
-                                if (radius <= 0.25.dp) {
+                                val raw = blur()
+                                val quantized = when {
+                                    isScrolling() || raw < 0.75f -> 0.dp
+                                    raw < 3.0f -> 2.dp
+                                    else -> 4.dp
+                                }
+                                if (quantized == 0.dp) {
                                     Modifier
                                 } else {
                                     Modifier.blur(
-                                        radius,
+                                        quantized,
                                         edgeTreatment = BlurredEdgeTreatment.Unbounded,
                                     )
                                 }

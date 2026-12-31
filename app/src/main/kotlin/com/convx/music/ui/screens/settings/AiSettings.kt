@@ -47,6 +47,7 @@ import com.convx.music.ai.AiKeyCheck
 import com.convx.music.ui.ios.compat.CircularProgressIndicator
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.convx.music.constants.AiProviderKey
@@ -614,6 +615,63 @@ fun AiSettings(
                         description = { Text(LanguageCodeToName[translateLanguage] ?: translateLanguage) },
                         onClick = { showLanguageDialog = true }
                     )
+                )
+            }
+        )
+
+        Spacer(modifier = Modifier.height(27.dp))
+
+        val lyraContext = androidx.compose.ui.platform.LocalContext.current
+        val lyraScope = rememberCoroutineScope()
+        IosSettingsGroup(
+            title = "Lyra AI Packs (On-Demand)",
+            items = com.convx.music.ai.LyraModelManager.Pack.entries.map { pack ->
+                val packState by remember(pack) {
+                    com.convx.music.ai.LyraModelManager.observe(lyraContext, pack)
+                }.collectAsStateWithLifecycle()
+                IosSettingsItem(
+                    icon = painterResource(
+                        when (pack) {
+                            com.convx.music.ai.LyraModelManager.Pack.UVR_VOCAL -> R.drawable.sparks
+                            com.convx.music.ai.LyraModelManager.Pack.BEAT_TRACKER -> R.drawable.graphic_eq
+                            com.convx.music.ai.LyraModelManager.Pack.KUROMOJI_DICT -> R.drawable.translate
+                        }
+                    ),
+                    title = { Text(pack.displayName) },
+                    description = {
+                        Text(
+                            when (val s = packState) {
+                                is com.convx.music.ai.LyraModelManager.PackState.NotInstalled ->
+                                    "${pack.description} • ${"%.1f".format(pack.approxSizeMb)} MB"
+                                is com.convx.music.ai.LyraModelManager.PackState.Downloading ->
+                                    "Downloading… ${(s.progress * 100).toInt()}%"
+                                is com.convx.music.ai.LyraModelManager.PackState.Installed ->
+                                    "Installed (${"%.1f".format(pack.approxSizeMb)} MB) — tap to remove"
+                                is com.convx.music.ai.LyraModelManager.PackState.Failed ->
+                                    "Failed: ${s.message} — tap to retry"
+                            }
+                        )
+                    },
+                    trailingContent = {
+                        when (packState) {
+                            is com.convx.music.ai.LyraModelManager.PackState.Downloading ->
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            is com.convx.music.ai.LyraModelManager.PackState.Installed ->
+                                Icon(painterResource(R.drawable.delete), contentDescription = "Remove")
+                            else ->
+                                Icon(painterResource(R.drawable.download), contentDescription = "Download")
+                        }
+                    },
+                    onClick = {
+                        when (packState) {
+                            is com.convx.music.ai.LyraModelManager.PackState.Downloading -> Unit
+                            is com.convx.music.ai.LyraModelManager.PackState.Installed ->
+                                com.convx.music.ai.LyraModelManager.delete(lyraContext, pack)
+                            else -> lyraScope.launch {
+                                com.convx.music.ai.LyraModelManager.download(lyraContext, pack)
+                            }
+                        }
+                    },
                 )
             }
         )

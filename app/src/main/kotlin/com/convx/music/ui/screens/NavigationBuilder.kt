@@ -239,24 +239,27 @@ fun NavGraphBuilder.navigationBuilder(
             },
         ),
         enterTransition = {
-            fadeIn(Motion.push()) + slideInHorizontally(Motion.push()) { it / 3 }
+            fadeIn(tween(260, easing = Motion.PushEasing)) +
+                slideInHorizontally(com.convx.music.ui.utils.AppleFluidMotion.pushSpring()) { it / 3 }
         },
         exitTransition = {
             if (targetState.destination.route?.startsWith("search/") == true) {
-                fadeOut(Motion.push())
+                fadeOut(tween(240, easing = Motion.PushEasing))
             } else {
-                fadeOut(Motion.push(), targetAlpha = Motion.PushDimAlpha) + slideOutHorizontally(Motion.push()) { Motion.parallaxOffset(it) }
+                fadeOut(tween(360, easing = Motion.PushEasing), targetAlpha = com.convx.music.ui.utils.AppleFluidMotion.PUSH_DIM_ALPHA) +
+                    slideOutHorizontally(com.convx.music.ui.utils.AppleFluidMotion.pushSpring()) { Motion.parallaxOffset(it) }
             }
         },
         popEnterTransition = {
             if (initialState.destination.route?.startsWith("search/") == true) {
-                fadeIn(Motion.push())
+                fadeIn(tween(240, easing = Motion.PushEasing))
             } else {
-                fadeIn(Motion.push()) + slideInHorizontally(Motion.push()) { Motion.parallaxOffset(-it) }
+                fadeIn(tween(320, easing = Motion.PushEasing), initialAlpha = com.convx.music.ui.utils.AppleFluidMotion.PUSH_DIM_ALPHA) +
+                    slideInHorizontally(com.convx.music.ui.utils.AppleFluidMotion.pushSpring()) { Motion.parallaxOffset(-it) }
             }
         },
         popExitTransition = {
-            fadeOut(Motion.appearExit())
+            fadeOut(tween(240, easing = Motion.PushEasing))
         },
     ) {
         com.convx.music.ui.theme.ForcedDarkScope { OnlineSearchResult(navController) }

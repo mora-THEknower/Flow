@@ -81,11 +81,10 @@ android {
         
         create("universal") {
             dimension = "abi"
-            buildConfigField("String", "ARCHITECTURE", "\"universal\"")
-            // 64-bit only: MMKV (native KV store) ships no 32-bit binaries, so a
-            // 32-bit slice would crash at load time. armeabi/x86 flavors removed.
+            buildConfigField("String", "ARCHITECTURE", "\"arm64\"")
+            // Ship arm64-v8a only in default/OTA APKs (removes ~29 MB of x86_64 emulator libs).
             ndk {
-                abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
+                abiFilters.add("arm64-v8a")
             }
         }
         create("arm64") {
@@ -220,6 +219,8 @@ android {
             excludes += "META-INF/LICENSE.md"
             excludes += "META-INF/INDEX.LIST"
             excludes += "META-INF/io.netty.versions.properties"
+            // Kuromoji 33 MB raw dictionary is downloaded on demand via Lyra AI Packs.
+            excludes += "com/atilika/kuromoji/ipadic/*.bin"
         }
     }
 }

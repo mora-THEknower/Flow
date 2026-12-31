@@ -174,6 +174,7 @@ import com.convx.music.db.entities.PlaylistEntity
 import com.convx.music.db.entities.Song
 import com.convx.music.extensions.toMediaItem
 import com.convx.music.ui.utils.bleedStart
+import com.convx.music.ui.utils.appleUnlockEntrance
 import com.convx.music.ui.utils.plusStart
 import com.convx.music.ui.utils.bounceClick
 import com.convx.music.utils.LocalFolderIndex
@@ -594,7 +595,9 @@ fun HomeScreen(
                             onSelected = viewModel::toggleChip,
                             scrollState = filterScrollState,
                             sideInset = sideInset,
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier
+                                .appleUnlockEntrance(0)
+                                .animateItem(),
                         )
                     }
 

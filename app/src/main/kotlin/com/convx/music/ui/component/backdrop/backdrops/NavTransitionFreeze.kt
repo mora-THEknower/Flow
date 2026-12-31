@@ -13,30 +13,39 @@ import androidx.compose.runtime.withFrameNanos
 import com.convx.music.ui.utils.lastNavWasPop
 import kotlinx.coroutines.flow.collectLatest
 
-// Covers the 260ms push plus frame-delivery slop; longer freezes leave stale glass visible.
-private const val NavTransitionFreezeWindowNs = 330_000_000L
+// Covers the 360ms critically damped push/pop plus frame-delivery jitter; avoids mid-flight blur snaps.
+private const val PushTransitionFreezeWindowNs = 400_000_000L
+private const val TabTransitionFreezeWindowNs = 260_000_000L
 
-/** Freezes the app backdrop for a navigation push, which does not trigger [BackdropFreeze]'s scroll-based freeze. */
+private val PrimaryTabRoutes = setOf("home", "radio", "library", "explore", "search_input")
+
+/** Freezes the app backdrop for a navigation transition, which does not trigger [BackdropFreeze]'s scroll-based freeze. */
 class NavTransitionFreeze {
     private val startedAtNs = longArrayOf(0L)
+    private val windowNs = longArrayOf(PushTransitionFreezeWindowNs)
 
     val frozen: () -> Boolean = {
         val started = startedAtNs[0]
-        started != 0L && System.nanoTime() - started < NavTransitionFreezeWindowNs
+        started != 0L && System.nanoTime() - started < windowNs[0]
     }
 
-    fun markTransitionStarted() {
+    fun markTransitionStarted(isTabSwitch: Boolean = false) {
+        windowNs[0] = if (isTabSwitch) TabTransitionFreezeWindowNs else PushTransitionFreezeWindowNs
         startedAtNs[0] = System.nanoTime()
     }
 }
 
-/** Freezes route pushes; predictive-back pops are gesture-driven and change route only after commit. */
+/** Freezes route pushes and tab cross-dissolves to matched durations so glass chrome settles cleanly. */
 @Composable
 fun rememberNavTransitionFreeze(currentRoute: String?): NavTransitionFreeze {
     val freeze = remember { NavTransitionFreeze() }
+    val previousRoute = remember { arrayOf<String?>(null) }
     LaunchedEffect(currentRoute) {
+        val prev = previousRoute[0]
+        previousRoute[0] = currentRoute
         if (!lastNavWasPop()) {
-            freeze.markTransitionStarted()
+            val isTabSwitch = prev != null && prev in PrimaryTabRoutes && currentRoute != null && currentRoute in PrimaryTabRoutes
+            freeze.markTransitionStarted(isTabSwitch = isTabSwitch)
         }
     }
     return freeze

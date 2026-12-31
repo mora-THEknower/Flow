@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Ported from Orchard (https://github.com/SFG5453/Orchard).
  *
  * Copyright (C) 2026 SFG545 (original Orchard implementation)
@@ -93,11 +93,13 @@ class VocalTracker(private val context: Context) {
         synchronized(lock) {
             session?.let { return it }
             return runCatching {
-                val file = File(context.filesDir, MODEL_ASSET)
+                val file = com.convx.music.ai.LyraModelManager.fileFor(
+                    context,
+                    com.convx.music.ai.LyraModelManager.Pack.UVR_VOCAL,
+                )
                 if (!file.exists() || file.length() == 0L) {
-                    context.assets.open(MODEL_ASSET).use { input ->
-                        file.outputStream().use { output -> input.copyTo(output) }
-                    }
+                    // Model is downloaded on demand via Lyra AI Packs in Settings.
+                    return@runCatching null
                 }
                 // One-time eviction of the retired open-unmix checkpoint (~9 MB).
                 File(context.filesDir, STALE_MODEL_ASSET).delete()

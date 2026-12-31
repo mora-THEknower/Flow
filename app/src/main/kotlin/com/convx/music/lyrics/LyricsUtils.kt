@@ -310,7 +310,40 @@ object LyricsUtils {
 
     private fun isCyrillic(char: Char): Boolean = char in '\u0400'..'\u04FF'
 
-    private val kuromojiTokenizer: Tokenizer by lazy { Tokenizer() }
+    @Volatile
+    private var kuromojiTokenizer: Tokenizer? = null
+
+    @Volatile
+    private var kuromojiDirPath: String? = null
+
+    private fun getKuromojiTokenizer(): Tokenizer? {
+        kuromojiTokenizer?.let { return it }
+        val appContext = com.convx.music.App.instanceOrNull ?: return null
+        val dictDir = com.convx.music.ai.LyraModelManager.fileFor(
+            appContext,
+            com.convx.music.ai.LyraModelManager.Pack.KUROMOJI_DICT,
+        )
+        if (!dictDir.isDirectory) return null
+        if (kuromojiDirPath == dictDir.absolutePath && kuromojiTokenizer != null) return kuromojiTokenizer
+        return synchronized(this) {
+            kuromojiTokenizer?.let { return it }
+            runCatching {
+                val builder = object : Tokenizer.Builder() {
+                    override fun loadDictionaries() {
+                        resolver = com.atilika.kuromoji.util.ResourceResolver { name ->
+                            val fileName = name.substringAfterLast('/')
+                            java.io.File(dictDir, fileName).inputStream().buffered()
+                        }
+                        super.loadDictionaries()
+                    }
+                }
+                builder.build().also {
+                    kuromojiDirPath = dictDir.absolutePath
+                    kuromojiTokenizer = it
+                }
+            }.getOrNull()
+        }
+    }
 
     private val ASCII_PUNCTUATION_SPACING_REGEX = Regex("\\s+([,.!?;:])")
     private val CJK_PUNCTUATION_SPACING_REGEX =
@@ -374,7 +407,9 @@ object LyricsUtils {
     }
 
     suspend fun romanizeJapanese(text: String): String = withContext(Dispatchers.Default) {
-        val tokens = kuromojiTokenizer.tokenize(text)
+        val tokenizer = getKuromojiTokenizer()
+            ?: return@withContext katakanaToRomaji(text)
+        val tokens = tokenizer.tokenize(text)
         val romanizedTokens = tokens.mapIndexed { index, token ->
             val currentReading = if (token.reading.isNullOrEmpty() || token.reading == "*") {
                 token.surface

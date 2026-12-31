@@ -82,16 +82,16 @@
 -dontwarn org.openjsse.net.ssl.OpenJSSE
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 
-## Rules for NewPipeExtractor
+## Rules for NewPipeExtractor (targeted keeps instead of full Rhino/JS tree)
 -keep class org.schabi.newpipe.extractor.services.youtube.protos.** { *; }
 -keep class org.schabi.newpipe.extractor.timeago.patterns.** { *; }
--keep class org.mozilla.javascript.** { *; }
--keep class org.mozilla.javascript.engine.** { *; }
+-keep class org.mozilla.javascript.ScriptableObject { *; }
+-keep class org.mozilla.javascript.Context { *; }
+-keep class org.mozilla.javascript.Function { *; }
+-keep class org.mozilla.javascript.ContextFactory { *; }
 -dontwarn org.mozilla.javascript.JavaToJSONConverters
 -dontwarn org.mozilla.javascript.tools.**
--keep class javax.script.** { *; }
 -dontwarn javax.script.**
--keep class jdk.dynalink.** { *; }
 -dontwarn jdk.dynalink.**
 
 ## Logging (does not affect Timber)
@@ -134,10 +134,8 @@
 -keep class com.yalantis.ucrop** { *; }
 -keep interface com.yalantis.ucrop** { *; }
 
-## Google Cast Rules
+## Google Cast Rules (rely on Play Services consumer rules; keep app provider only)
 -keep class com.convx.music.cast.** { *; }
--keep class com.google.android.gms.cast.** { *; }
--keep class androidx.mediarouter.** { *; }
 
 ## JSoup re2j optional dependency
 -dontwarn com.google.re2j.**
@@ -153,9 +151,7 @@
 -keep class kotlin.reflect.** { *; }
 -dontwarn kotlin.reflect.**
 
-## Ktor Serialization
--keep class io.ktor.** { *; }
--keepclassmembers class io.ktor.** { *; }
+## Ktor Serialization (rely on Ktor consumer rules; keep only annotation markers)
 -dontwarn io.ktor.**
 
 ## Shazam Models

@@ -128,6 +128,7 @@ import com.convx.music.ui.utils.marqueeWhenVisible
 import com.convx.music.ui.utils.rememberGridSpacing
 import com.convx.music.ui.utils.resize
 import com.convx.music.ui.utils.sharedArtworkSource
+import com.convx.music.ui.utils.appleScrollReveal
 import com.convx.music.ui.utils.ArtworkSourceHost
 import com.convx.music.ui.utils.sharedTitleSource
 import com.convx.music.utils.joinByBullet
@@ -543,6 +544,7 @@ fun GridItem(
     Column(
         horizontalAlignment = horizontalAlignment,
         modifier = sourceModifier
+            .appleScrollReveal(initialScale = 0.93f, offsetDp = 16f, durationSec = 0.42f, bounce = 0.14f)
             .then(sizeModifier)
             // The tile owns half the gap; the grid's contentPadding owns the
             // other half at the screen edge. Together: AppleTokens.Gutter at the

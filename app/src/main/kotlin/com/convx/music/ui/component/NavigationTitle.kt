@@ -5,6 +5,7 @@
 
 package com.convx.music.ui.component
 
+import com.convx.music.ui.utils.appleScrollReveal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,7 @@ fun NavigationTitle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
+            .appleScrollReveal(initialScale = 0.97f, offsetDp = 10f, durationSec = 0.36f, bounce = 0.06f)
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
             .clickable(enabled = onClick != null) {

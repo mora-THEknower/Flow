@@ -81,7 +81,11 @@ fun ScreenChromeBox(
                 // than transparency at the top of the page.
                 .background(pageColor)
                 .then(chrome.screenModifier()),
-            content = content,
+            content = {
+                com.convx.music.ui.utils.ProvideUnlockCascade(scopeKey = title) {
+                    content()
+                }
+            },
         )
 
         TopFadeBlur(

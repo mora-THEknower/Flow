@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.convx.music.ui.utils.appleUnlockEntrance
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -188,7 +190,9 @@ fun AppleLibraryScreen(
         item(key = "top_gap", contentType = "gap") { Spacer(Modifier.height(firstItemGap)) }
         if (!needsAccess && pinned.isNotEmpty()) {
             item(key = "pinned", contentType = "pinned") {
-                PinnedGrid(pinned, onOpen = open, onReorder = viewModel::reorderPinned)
+                Box(Modifier.appleUnlockEntrance(0)) {
+                    PinnedGrid(pinned, onOpen = open, onReorder = viewModel::reorderPinned)
+                }
             }
         }
 
@@ -204,13 +208,17 @@ fun AppleLibraryScreen(
                     text = stringResource(R.string.recently_added),
                     style = SfStyle(22.sp, 28.sp, FontWeight.Bold, (-0.26).sp),
                     color = colors.label,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 10.dp),
+                    modifier = Modifier
+                        .appleUnlockEntrance(1)
+                        .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 10.dp),
                 )
             }
-            items(recent.chunked(2), key = { "recent_" + it.first().id }, contentType = { "recent_row" }) { pair ->
+            itemsIndexed(recent.chunked(2), key = { _, pair -> "recent_" + pair.first().id }, contentType = { _, _ -> "recent_row" }) { rowIdx, pair ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
+                    modifier = Modifier
+                        .then(if (rowIdx < 4) Modifier.appleUnlockEntrance(2 + rowIdx) else Modifier)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
                 ) {
                     pair.forEach { item ->
                         LibraryItemMenu(item, onOpen = { open(item) }, modifier = Modifier.weight(1f)) {

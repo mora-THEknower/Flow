@@ -1,0 +1,252 @@
+/**
+ * Flow Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
+package com.convx.music.ui.utils
+
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+
+/**
+ * WWDC23 (Session 10158) perceptual spring mapping:
+ *   k = (2π / τ)²,   ζ = 1 - b   (for b ≥ 0),   ζ = 1 / (1 + b) (for b < 0).
+ */
+object AppleFluidMotion {
+    const val TAB_CROSSFADE_MS = 240
+    const val TAB_INITIAL_SCALE = 0.96f
+    const val TAB_SCALE_DURATION_SEC = 0.28f
+
+    const val PUSH_DURATION_SEC = 0.36f
+    const val PUSH_DIM_ALPHA = 0.88f
+
+    const val UNLOCK_DURATION_SEC = 0.48f
+    const val UNLOCK_BOUNCE = 0.20f
+    const val UNLOCK_INITIAL_SCALE = 0.88f
+    const val UNLOCK_INITIAL_OFFSET_DP = 14f
+    const val UNLOCK_STAGGER_MS = 38L
+    const val UNLOCK_MAX_STAGGER_INDEX = 7
+
+    /** Tracks indices that have already completed their one-shot unlock cascade this session. */
+    private val playedKeys = HashSet<String>(64)
+
+    internal fun hasPlayed(key: String): Boolean = playedKeys.contains(key)
+    internal fun markPlayed(key: String) {
+        if (playedKeys.size > 512) playedKeys.clear()
+        playedKeys.add(key)
+    }
+
+    /** Maps Apple's perceptual (durationSec, bounce) pair to a Compose [SpringSpec]. */
+    fun <T> perceptualSpring(
+        durationSec: Float,
+        bounce: Float = 0f,
+        visibilityThreshold: T? = null,
+    ): SpringSpec<T> {
+        val omega = (2.0 * PI / durationSec.coerceAtLeast(0.05f)).toFloat()
+        val stiffness = omega * omega
+        val dampingRatio = if (bounce >= 0f) {
+            (1f - bounce).coerceIn(0.1f, 1.0f)
+        } else {
+            (1f / (1f + bounce.coerceAtLeast(-0.9f))).coerceIn(1.0f, 10f)
+        }
+        return spring(
+            dampingRatio = dampingRatio,
+            stiffness = stiffness,
+            visibilityThreshold = visibilityThreshold,
+        )
+    }
+
+    /** Critically damped UINavigationController push/pop spring (zero overshoot). */
+    fun pushSpring(): SpringSpec<IntOffset> = perceptualSpring(
+        durationSec = PUSH_DURATION_SEC,
+        bounce = 0f,
+        visibilityThreshold = IntOffset(1, 1),
+    )
+
+    /** Smooth zoom-in spring for primary tab switches. */
+    fun tabScaleSpring(): SpringSpec<Float> = perceptualSpring(
+        durationSec = TAB_SCALE_DURATION_SEC,
+        bounce = 0f,
+    )
+
+    /** Subtle underdamped spring for iOS Home Screen unlock zoom-in cards. */
+    fun unlockSpring(): SpringSpec<Float> = perceptualSpring(
+        durationSec = UNLOCK_DURATION_SEC,
+        bounce = UNLOCK_BOUNCE,
+    )
+
+    /** Spatial stagger delay in milliseconds, capped at the first 8 items. */
+    fun staggerDelayMs(index: Int): Long =
+        index.coerceIn(0, UNLOCK_MAX_STAGGER_INDEX) * UNLOCK_STAGGER_MS
+}
+
+/** Per-screen auto-incrementing index source so grouped Settings cards cascade sequentially. */
+class UnlockCascadeScope(val scopeKey: String) {
+    private var cursor = 0
+    fun nextIndex(): Int = cursor++
+    fun reset() { cursor = 0 }
+}
+
+val LocalUnlockCascade = compositionLocalOf<UnlockCascadeScope?> { null }
+
+@Composable
+fun ProvideUnlockCascade(scopeKey: String = "default", content: @Composable () -> Unit) {
+    val scope = remember(scopeKey) { UnlockCascadeScope(scopeKey) }
+    scope.reset()
+    CompositionLocalProvider(LocalUnlockCascade provides scope, content = content)
+}
+
+/**
+ * Zero-allocation `Modifier.Node` implementation of the iOS Home Screen unlock zoom-in cascade.
+ * Replaces `Modifier.composed` to eliminate per-item subcomposition and protect 1% frame lows
+ * across 60 / 90 / 120 / 144 Hz displays.
+ */
+fun Modifier.appleUnlockEntrance(
+    index: Int,
+    enabled: Boolean = true,
+    scopeKey: String = "screen",
+): Modifier = if (!enabled) this else this then RevealElement(
+    initialScale = AppleFluidMotion.UNLOCK_INITIAL_SCALE,
+    offsetDp = AppleFluidMotion.UNLOCK_INITIAL_OFFSET_DP,
+    durationSec = AppleFluidMotion.UNLOCK_DURATION_SEC,
+    bounce = AppleFluidMotion.UNLOCK_BOUNCE,
+    delayMs = AppleFluidMotion.staggerDelayMs(index),
+    oneShotKey = "$scopeKey#$index",
+)
+
+/**
+ * Zero-allocation `Modifier.Node` scroll-reveal for cards, albums, and headings entering the
+ * viewport. Runs strictly via `placeWithLayer` (draw phase, zero recomposition per frame).
+ */
+fun Modifier.appleScrollReveal(
+    initialScale: Float = 0.94f,
+    offsetDp: Float = 16f,
+    durationSec: Float = 0.40f,
+    bounce: Float = 0.12f,
+): Modifier = this then RevealElement(
+    initialScale = initialScale,
+    offsetDp = offsetDp,
+    durationSec = durationSec,
+    bounce = bounce,
+    delayMs = 0L,
+    oneShotKey = null,
+)
+
+private data class RevealElement(
+    val initialScale: Float,
+    val offsetDp: Float,
+    val durationSec: Float,
+    val bounce: Float,
+    val delayMs: Long,
+    val oneShotKey: String?,
+) : ModifierNodeElement<RevealNode>() {
+    override fun create(): RevealNode = RevealNode(
+        initialScale = initialScale,
+        offsetDp = offsetDp,
+        durationSec = durationSec,
+        bounce = bounce,
+        delayMs = delayMs,
+        oneShotKey = oneShotKey,
+    )
+
+    override fun update(node: RevealNode) {
+        node.initialScale = initialScale
+        node.offsetDp = offsetDp
+        node.durationSec = durationSec
+        node.bounce = bounce
+        node.delayMs = delayMs
+        node.oneShotKey = oneShotKey
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "appleReveal"
+        properties["initialScale"] = initialScale
+        properties["offsetDp"] = offsetDp
+        properties["durationSec"] = durationSec
+        properties["bounce"] = bounce
+        properties["delayMs"] = delayMs
+    }
+}
+
+private class RevealNode(
+    var initialScale: Float,
+    var offsetDp: Float,
+    var durationSec: Float,
+    var bounce: Float,
+    var delayMs: Long,
+    var oneShotKey: String?,
+) : LayoutModifierNode, Modifier.Node() {
+
+    private val progress = Animatable(1f)
+    private var job: Job? = null
+
+    override fun onAttach() {
+        val animatorsEnabled = ValueAnimator.areAnimatorsEnabled()
+        val key = oneShotKey
+        if (!animatorsEnabled || (key != null && AppleFluidMotion.hasPlayed(key))) {
+            job = coroutineScope.launch { progress.snapTo(1f) }
+            return
+        }
+        job = coroutineScope.launch {
+            progress.snapTo(0f)
+            if (delayMs > 0L) delay(delayMs)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = AppleFluidMotion.perceptualSpring(
+                    durationSec = durationSec,
+                    bounce = bounce,
+                ),
+            )
+            if (key != null) AppleFluidMotion.markPlayed(key)
+        }
+    }
+
+    override fun onDetach() {
+        job?.cancel()
+        job = null
+    }
+
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            val p = progress.value
+            if (p >= 0.999f) {
+                // Fast path: settled items emit zero extra GPU RenderNode layer.
+                placeable.placeRelative(0, 0)
+            } else {
+                val s = initialScale + (1f - initialScale) * p
+                val dy = (1f - p) * offsetDp * density
+                val a = (p * 1.4f).coerceIn(0f, 1f)
+                placeable.placeRelativeWithLayer(0, 0) {
+                    scaleX = s
+                    scaleY = s
+                    translationY = dy
+                    alpha = a
+                }
+            }
+        }
+    }
+}

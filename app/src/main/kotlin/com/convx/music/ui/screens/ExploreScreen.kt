@@ -5,6 +5,7 @@
 
 package com.convx.music.ui.screens
 
+import com.convx.music.ui.utils.appleUnlockEntrance
 import com.convx.music.ui.utils.plusStart
 import com.convx.music.ui.utils.bleedStart
 import androidx.compose.foundation.lazy.LazyRow
@@ -215,7 +216,10 @@ fun ExploreScreen(
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp).plusStart(sideInset),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(bottom = 8.dp).bleedStart(sideInset),
+                    modifier = Modifier
+                        .padding(bottom = 8.dp)
+                        .bleedStart(sideInset)
+                        .appleUnlockEntrance(0),
                 ) {
                     items(hero, key = { "hero_" + it.id }, contentType = { "hero_card" }) { item ->
                         Tile(item) { EditorialCard(item) }
@@ -223,13 +227,13 @@ fun ExploreScreen(
                 }
             }
         }
-        exploreShelf("recommended", recommendedTitle, recommended.orEmpty().distinctBy { it.id }, sideInset) { item ->
+        exploreShelf("recommended", recommendedTitle, recommended.orEmpty().distinctBy { it.id }, sideInset, cascadeIndex = 1) { item ->
             Tile(item) { ShelfCard(item) }
         }
-        exploreShelf("new", newTitle, newReleases, sideInset) { item ->
+        exploreShelf("new", newTitle, newReleases, sideInset, cascadeIndex = 2) { item ->
             Tile(item) { ShelfCard(item) }
         }
-        exploreShelf("top", topTitle, topSongs, sideInset) { item ->
+        exploreShelf("top", topTitle, topSongs, sideInset, cascadeIndex = 3) { item ->
             Tile(item) { ShelfCard(item) }
         }
         if (moods.isNotEmpty()) {
@@ -238,7 +242,10 @@ fun ExploreScreen(
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp).plusStart(sideInset),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(bottom = 12.dp).bleedStart(sideInset),
+                    modifier = Modifier
+                        .padding(bottom = 12.dp)
+                        .bleedStart(sideInset)
+                        .appleUnlockEntrance(4),
                 ) {
                     items(
                         items = moods,
@@ -268,15 +275,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.exploreShelf(
     title: String,
     items: List<YTItem>,
     sideInset: androidx.compose.ui.unit.Dp,
+    cascadeIndex: Int = 0,
     card: @Composable (YTItem) -> Unit,
 ) {
     if (items.isEmpty()) return
-    item(key = "${key}_title", contentType = "shelf_title") { ShelfTitle(title) }
+    item(key = "${key}_title", contentType = "shelf_title") {
+        ShelfTitle(title, Modifier.appleUnlockEntrance(cascadeIndex))
+    }
     item(key = "${key}_row", contentType = "shelf") {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp).plusStart(sideInset),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.bleedStart(sideInset),
+            modifier = Modifier.bleedStart(sideInset).appleUnlockEntrance(cascadeIndex),
         ) {
             items(items, key = { "${key}_" + it.id }, contentType = { "shelf_card" }) { card(it) }
         }
@@ -284,12 +294,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.exploreShelf(
 }
 
 @Composable
-private fun ShelfTitle(title: String) {
+private fun ShelfTitle(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
         style = SfStyle(22.sp, 28.sp, FontWeight.Bold, (-0.26).sp),
         color = com.convx.music.ui.ios.foundation.IosTheme.colors.label,
         maxLines = 1,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp),
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp),
     )
 }
