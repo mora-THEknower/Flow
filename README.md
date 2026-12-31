@@ -36,7 +36,9 @@ Flow 8.0 is an Android music player forked from [Convx](https://github.com/cosmi
   <img src="docs/images/artist.png" alt="Artist page" width="31%">
 </p>
 <p align="center">
-  <img src="docs/images/glass-tabs.png" alt="Liquid glass bottom tabs and mini player" width="68%">
+  <img src="docs/images/glass-tabs.png" alt="Expanded liquid glass tabs and mini player" width="48%">
+  &nbsp;
+  <img src="docs/images/glass-tabs-collapsed.png" alt="Collapsed mini player and tabs" width="48%">
 </p>
 
 ## What changed from upstream Convx
