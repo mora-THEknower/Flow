@@ -15,23 +15,25 @@
   &nbsp;&middot;&nbsp;
   <a href="#screenshots">Screenshots</a>
   &nbsp;&middot;&nbsp;
-  <a href="#requirements">Requirements</a>
+  <a href="#features">Features</a>
   &nbsp;&middot;&nbsp;
-  <a href="#upgrading-from-7x">Upgrading</a>
+  <a href="#requirements">Requirements</a>
   &nbsp;&middot;&nbsp;
   <a href="#building">Building</a>
 </div>
 
 <br>
 
-Flow 8.0 is an Android music player forked from [Convx](https://github.com/cosmictaserdev-creator/Convx) and built around YouTube Music, local files, and offline playback. It ships as one Universal GMS APK with Google Cast and Android Auto enabled, no Discord or Last.fm integrations, and no donation prompts.
+**Flow** is an open-source Android music player built for smooth playback, tactile glass UI, and zero clutter. Stream from YouTube Music, play local files or network shares, follow word-level synced lyrics, and save tracks offline—all in a single Universal APK with Google Cast and Android Auto ready out of the box.
+
+No ads. No donation popups. No Discord or Last.fm background services.
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/lyrics.png" alt="Synced lyrics" width="31%">
+  <img src="docs/images/lyrics.png" alt="Word-by-word synced lyrics" width="31%">
   &nbsp;
-  <img src="docs/images/player.png" alt="Now playing" width="31%">
+  <img src="docs/images/player.png" alt="Now playing with wavy progress bar" width="31%">
   &nbsp;
   <img src="docs/images/artist.png" alt="Artist page" width="31%">
 </p>
@@ -41,24 +43,20 @@ Flow 8.0 is an Android music player forked from [Convx](https://github.com/cosmi
   <img src="docs/images/glass-tabs-collapsed.png" alt="Collapsed mini player and tabs" width="48%">
 </p>
 
-## What changed from upstream Convx
-
-- **Single Universal GMS APK** (`arm64-v8a` + `x86_64`) with Google Cast and Android Auto turned on by default. No separate per-phone builds.
-- **Package ID set to `neo.omar.flow`** so existing Flow 7.x users can update in place with the same signing key.
-- **Removed Discord RPC, Last.fm, and donation popups** along with their settings pages, routes, and background listeners.
-- **JSON backup and import bridge** in Settings &rarr; Privacy &amp; Storage &rarr; Backup &amp; Restore. Exports playlists and liked songs as JSON, and reads Flow 7.x's local `downloads/index.json` read-only without touching old audio files.
-- **Direct GitHub Releases updater** pointed at this repository, verified by SHA-256 and signing certificate before install.
-- **Rebranded strings, icons, and links** to Flow, keeping GPL-3.0 and upstream attribution intact.
-
 ## Features
 
-- Stream from YouTube Music, import playlists from Spotify or Apple Music links, or play local audio and SMB/WebDAV shares.
-- Word-level synced lyrics from multiple providers with duet alignment, romanization, and translation.
-- Tunable glass surfaces (blur radius, opacity, vibrancy, lens height, adaptive contrast) across the player, navigation bar, and menus.
-- Offline downloads with FFmpeg decoder fallback (FLAC, ALAC, and formats MediaCodec skips).
-- Crossfade, Automix, equalizer, tempo/pitch controls, and on-device ONNX audio analysis (`Beat This` and `Open-Unmix`).
-- Looping canvas artwork and in-player video mode.
-- Listen Together rooms, home-screen widgets, PiP, and Android Auto.
+| | |
+| --- | --- |
+| **Glass UI & Motion** | Frosted, refractive surfaces across the player, mini bar, navigation capsule, and menus with sliders for blur, opacity, vibrancy, lens height, and adaptive contrast. |
+| **Word-Level Lyrics** | Multi-provider synced lyrics with per-syllable highlighting, duet alignment, romanization, and translation. |
+| **Playback & Audio** | Crossfade, Automix, equalizer, tempo/pitch controls, wavy seekbar, and on-device ONNX audio analysis (`Beat This` & `Open-Unmix`). |
+| **Offline & Local** | Download songs and playlists for offline playback, scan local folders, and play FLAC/ALAC via FFmpeg fallback. |
+| **Canvas & Video** | Looping animated artwork canvases and in-player video mode. |
+| **Cast & Auto** | Google Cast, Android Auto, Picture-in-Picture, lock-screen controls, and home-screen widgets. |
+| **Imports & Shares** | Import playlists from Spotify and Apple Music, stream from SMB/WebDAV servers, and sync sessions with Listen Together. |
+| **JSON Backup** | Export and import playlists and liked songs as clean, readable JSON files. |
+| **Adaptive Icon & Fast Launch** | Monochrome themed icon support for Android 13+ wallpapers and instant cold start with no intro delay. |
+| **Verified Updates** | Built-in GitHub Releases updater with SHA-256 and signing-certificate checks before install. |
 
 ## Requirements
 
@@ -66,21 +64,12 @@ Flow 8.0 is an Android music player forked from [Convx](https://github.com/cosmi
 | --- | --- |
 | Minimum Android | 8.0 Oreo (API 26) |
 | Target SDK | 36 |
-| Architectures | `arm64-v8a`, `x86_64` |
+| Architectures | `arm64-v8a`, `x86_64` (single Universal APK) |
 | Variant | GMS (Google Cast & Android Auto included) |
 | Package ID | `neo.omar.flow` |
 | APK size | ~125 MB (bundled ONNX models + both ABIs) |
 
-If the in-app updater prompts on Android 14–16, grant **Install unknown apps** once and updates install directly.
-
-## Upgrading from 7.x
-
-Because Flow 8.0 uses a different playback and database engine than Flow 7.x, it avoids converting binary databases or moving cached audio directly.
-
-1. Install the 8.0 APK over 7.x (same package ID and signing key).
-2. Open **Settings &rarr; Privacy &amp; Storage &rarr; Backup &amp; Restore**.
-3. Tap **Import Detected Flow 7.x Library** (reads `downloads/index.json` without deleting old files), or load a `flow-library-backup.json` file.
-4. Re-download imported playlists natively through Flow 8.0.
+If the in-app updater prompts on Android 14–16, allow **Install unknown apps** once and updates install directly.
 
 ## Building
 
@@ -92,7 +81,7 @@ cd Flow
 ./gradlew :app:assembleUniversalGmsRelease
 ```
 
-Output lands in `app/build/outputs/apk/universalGms/release/`.
+The APK lands in `app/build/outputs/apk/universalGms/release/`.
 
 To sign your own release, place the keystore at `app/keystore/release.keystore` and set `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in `local.properties` or environment variables.
 
