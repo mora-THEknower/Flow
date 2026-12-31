@@ -216,7 +216,7 @@ fun BackupAndRestore(
                         importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                     }
                 ),
-            ) + if (flow7Detected != null) listOf(
+            ) + (if (flow7Detected != null) listOf(
                 IosSettingsItem(
                     title = { Text("Import Detected Flow 7.x Library") },
                     description = { Text("Reads downloads/index.json safely (keeps old files untouched)") },
@@ -234,8 +234,7 @@ fun BackupAndRestore(
                         }
                     }
                 )
-            ) else emptyList()
-            + if (legacyAudioBytes > 0L) listOf(
+            ) else emptyList<IosSettingsItem>()) + (if (legacyAudioBytes > 0L) listOf(
                 IosSettingsItem(
                     title = { Text("Clean Legacy Flow 7.x Data") },
                     description = {
@@ -255,7 +254,7 @@ fun BackupAndRestore(
                         }
                     }
                 )
-            ) else emptyList()
+            ) else emptyList())
         )
         AppleMusicPlaylistImport(navController)
     
