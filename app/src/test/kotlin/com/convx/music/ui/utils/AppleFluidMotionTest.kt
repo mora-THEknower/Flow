@@ -9,16 +9,16 @@ class AppleFluidMotionTest {
     @Test
     fun `push spring is critically damped with exact WWDC23 stiffness`() {
         val spec = AppleFluidMotion.pushSpring()
-        val expectedOmega = (2.0 * PI / 0.36).toFloat()
+        val expectedOmega = (2.0 * PI / 0.32).toFloat()
         assertEquals(1.0f, spec.dampingRatio, 0.0001f)
         assertEquals(expectedOmega * expectedOmega, spec.stiffness, 0.01f)
     }
 
     @Test
-    fun `unlock spring matches bounce 0_20 and duration 0_48s`() {
+    fun `unlock spring matches bounce 0_14 and duration 0_36s`() {
         val spec = AppleFluidMotion.unlockSpring()
-        val expectedOmega = (2.0 * PI / 0.48).toFloat()
-        assertEquals(0.80f, spec.dampingRatio, 0.0001f)
+        val expectedOmega = (2.0 * PI / 0.36).toFloat()
+        assertEquals(0.86f, spec.dampingRatio, 0.0001f)
         assertEquals(expectedOmega * expectedOmega, spec.stiffness, 0.01f)
     }
 
@@ -29,11 +29,17 @@ class AppleFluidMotionTest {
     }
 
     @Test
-    fun `stagger delay caps cleanly at index 7`() {
+    fun `pushPopTween matches perceptual push duration for predictive back`() {
+        val spec = AppleFluidMotion.pushPopTween()
+        assertEquals(320, spec.durationMillis)
+    }
+
+    @Test
+    fun `stagger delay caps cleanly at index 5`() {
         assertEquals(0L, AppleFluidMotion.staggerDelayMs(-3))
         assertEquals(0L, AppleFluidMotion.staggerDelayMs(0))
-        assertEquals(38L, AppleFluidMotion.staggerDelayMs(1))
-        assertEquals(266L, AppleFluidMotion.staggerDelayMs(7))
-        assertEquals(266L, AppleFluidMotion.staggerDelayMs(42))
+        assertEquals(28L, AppleFluidMotion.staggerDelayMs(1))
+        assertEquals(140L, AppleFluidMotion.staggerDelayMs(5))
+        assertEquals(140L, AppleFluidMotion.staggerDelayMs(42))
     }
 }

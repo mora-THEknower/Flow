@@ -88,7 +88,7 @@ fun PlayerSettings(
     )
     val (saveDownloadsToMusic, onSaveDownloadsToMusicChange) = rememberPreference(
         com.convx.music.constants.SaveDownloadsToMusicFolderKey,
-        defaultValue = true
+        defaultValue = false
     )
     val (similarContentEnabled, similarContentEnabledChange) = rememberPreference(
         key = SimilarContent,

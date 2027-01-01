@@ -57,38 +57,39 @@ fun KaraokeLyrics(
 ) {
     val synced = remember(lines) { lines.toSyncedLyrics() }
 
-    val normalStyle = TextStyle(
-        fontFamily = fontFamily,
-        fontSize = fontSize.sp,
-        lineHeight = (fontSize * lineSpacing).sp,
-        fontWeight = FontWeight.Bold,
-        // Keep tracking proportional to the lyric size.
-        letterSpacing = (fontSize * 0.012f).sp,
-        shadow = if (wordGlowEnabled) androidx.compose.ui.graphics.Shadow(
-            color = textColor.copy(alpha = 0.24f),
-            offset = androidx.compose.ui.geometry.Offset.Zero,
-            blurRadius = 10f,
-        ) else null,
-    )
+    // Skip Skia Gaussian Shadow blur on active syllables: blurring every glyph on every frame
+    // during white word-wipe causes GPU frame drops even when scrolling is smooth.
+    val normalStyle = remember(fontFamily, fontSize, lineSpacing) {
+        TextStyle(
+            fontFamily = fontFamily,
+            fontSize = fontSize.sp,
+            lineHeight = (fontSize * lineSpacing).sp,
+            fontWeight = FontWeight.Bold,
+            // Keep tracking proportional to the lyric size.
+            letterSpacing = (fontSize * 0.012f).sp,
+            textDirection = androidx.compose.ui.text.style.TextDirection.ContentOrLtr,
+        )
+    }
     // Background vocals use smaller, bold text.
-    val accompanimentStyle = TextStyle(
-        fontFamily = fontFamily,
-        fontSize = (fontSize * 0.82f).sp,
-        lineHeight = (fontSize * 0.82f * lineSpacing).sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (fontSize * 0.82f * 0.012f).sp,
-        shadow = if (wordGlowEnabled) androidx.compose.ui.graphics.Shadow(
-            color = textColor.copy(alpha = 0.18f),
-            offset = androidx.compose.ui.geometry.Offset.Zero,
-            blurRadius = 8f,
-        ) else null,
-    )
-    val phoneticStyle = TextStyle(
-        fontFamily = fontFamily,
-        fontSize = (fontSize * 0.5f).sp,
-        lineHeight = (fontSize * 0.5f * lineSpacing).sp,
-        fontWeight = FontWeight.Medium,
-    )
+    val accompanimentStyle = remember(fontFamily, fontSize, lineSpacing) {
+        TextStyle(
+            fontFamily = fontFamily,
+            fontSize = (fontSize * 0.82f).sp,
+            lineHeight = (fontSize * 0.82f * lineSpacing).sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (fontSize * 0.82f * 0.012f).sp,
+            textDirection = androidx.compose.ui.text.style.TextDirection.ContentOrLtr,
+        )
+    }
+    val phoneticStyle = remember(fontFamily, fontSize, lineSpacing) {
+        TextStyle(
+            fontFamily = fontFamily,
+            fontSize = (fontSize * 0.5f).sp,
+            lineHeight = (fontSize * 0.5f * lineSpacing).sp,
+            fontWeight = FontWeight.Medium,
+            textDirection = androidx.compose.ui.text.style.TextDirection.ContentOrLtr,
+        )
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val viewportOffset = maxHeight * 0.5f - with(androidx.compose.ui.platform.LocalDensity.current) {

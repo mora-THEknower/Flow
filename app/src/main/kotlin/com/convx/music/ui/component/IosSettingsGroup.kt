@@ -63,17 +63,7 @@ fun IosSettingsGroup(
     Column(
         Modifier
             .fillMaxWidth()
-            .then(
-                if (resolvedIndex != null) {
-                    Modifier.appleUnlockEntrance(
-                        index = resolvedIndex,
-                        scopeKey = cascadeScope?.scopeKey ?: "settings",
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .animateContentSize(animationSpec = tween(durationMillis = 220)),
+            .animateContentSize(animationSpec = tween(durationMillis = 200)),
     ) {
         title?.let {
             IosText(

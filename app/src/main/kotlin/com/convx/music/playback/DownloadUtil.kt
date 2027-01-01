@@ -189,7 +189,7 @@ class DownloadUtil(
                 return@Factory dataSpec.withStream(it.first)
             }
 
-            val preferAac = appContext.dataStore.get(SaveDownloadsToMusicFolderKey, true)
+            val preferAac = appContext.dataStore.get(SaveDownloadsToMusicFolderKey, false)
             val playbackData = resolvePlaybackData(videoId, preferAac, if (upgrade) AudioQuality.HIGH else audioQuality)
             // The stored format and song row keep describing the current copy until the upgrade completes.
             if (upgrade) pendingUpgrades[videoId] = formatEntity(videoId, playbackData)
@@ -415,7 +415,7 @@ class DownloadUtil(
                                     return@launch
                                 }
                                 registerDuplicate(download.request.id)
-                                if (appContext.dataStore.get(SaveDownloadsToMusicFolderKey, true)) {
+                                if (appContext.dataStore.get(SaveDownloadsToMusicFolderKey, false)) {
                                     exportToMusicFolder(download.request.id)
                                 }
                             }
@@ -503,7 +503,7 @@ class DownloadUtil(
         }
         database.query { upsert(better) }
         downloadCache.removeResource(songId)
-        if (appContext.dataStore.get(SaveDownloadsToMusicFolderKey, true)) exportToMusicFolder(songId, key)
+        if (appContext.dataStore.get(SaveDownloadsToMusicFolderKey, false)) exportToMusicFolder(songId, key)
     }
 
     private suspend fun exportToMusicFolder(songId: String, cacheKey: String = songId) {

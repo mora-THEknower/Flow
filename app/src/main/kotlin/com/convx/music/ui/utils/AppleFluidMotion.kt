@@ -33,28 +33,23 @@ import kotlin.math.PI
  *   k = (2π / τ)²,   ζ = 1 - b   (for b ≥ 0),   ζ = 1 / (1 + b) (for b < 0).
  */
 object AppleFluidMotion {
-    const val TAB_CROSSFADE_MS = 240
-    const val TAB_INITIAL_SCALE = 0.96f
-    const val TAB_SCALE_DURATION_SEC = 0.28f
+    const val TAB_CROSSFADE_MS = 220
+    const val TAB_INITIAL_SCALE = 0.97f
+    const val TAB_SCALE_DURATION_SEC = 0.26f
 
-    const val PUSH_DURATION_SEC = 0.36f
+    const val PUSH_DURATION_SEC = 0.32f
     const val PUSH_DIM_ALPHA = 0.88f
 
-    const val UNLOCK_DURATION_SEC = 0.48f
-    const val UNLOCK_BOUNCE = 0.20f
-    const val UNLOCK_INITIAL_SCALE = 0.88f
-    const val UNLOCK_INITIAL_OFFSET_DP = 14f
-    const val UNLOCK_STAGGER_MS = 38L
-    const val UNLOCK_MAX_STAGGER_INDEX = 7
+    const val UNLOCK_DURATION_SEC = 0.36f
+    const val UNLOCK_BOUNCE = 0.14f
+    const val UNLOCK_INITIAL_SCALE = 0.93f
+    const val UNLOCK_INITIAL_OFFSET_DP = 12f
+    const val UNLOCK_STAGGER_MS = 28L
+    const val UNLOCK_MAX_STAGGER_INDEX = 5
 
-    /** Tracks indices that have already completed their one-shot unlock cascade this session. */
-    private val playedKeys = HashSet<String>(64)
-
-    internal fun hasPlayed(key: String): Boolean = playedKeys.contains(key)
-    internal fun markPlayed(key: String) {
-        if (playedKeys.size > 512) playedKeys.clear()
-        playedKeys.add(key)
-    }
+    /** Tracks active scroll velocity (px/s) so fast flings skip item reveal animations cleanly. */
+    @Volatile
+    var isFastFling: Boolean = false
 
     /** Maps Apple's perceptual (durationSec, bounce) pair to a Compose [SpringSpec]. */
     fun <T> perceptualSpring(
@@ -82,6 +77,13 @@ object AppleFluidMotion {
         bounce = 0f,
         visibilityThreshold = IntOffset(1, 1),
     )
+
+    /** Predictive-back-safe tween matching the perceptual pace of [pushSpring]. */
+    fun pushPopTween(): androidx.compose.animation.core.TweenSpec<IntOffset> =
+        androidx.compose.animation.core.tween(
+            durationMillis = (PUSH_DURATION_SEC * 1000f).toInt().coerceIn(220, 380),
+            easing = androidx.compose.animation.core.FastOutSlowInEasing,
+        )
 
     /** Smooth zoom-in spring for primary tab switches. */
     fun tabScaleSpring(): SpringSpec<Float> = perceptualSpring(
@@ -202,8 +204,7 @@ private class RevealNode(
 
     override fun onAttach() {
         val animatorsEnabled = ValueAnimator.areAnimatorsEnabled()
-        val key = oneShotKey
-        if (!animatorsEnabled || (key != null && AppleFluidMotion.hasPlayed(key))) {
+        if (!animatorsEnabled || AppleFluidMotion.isFastFling) {
             job = coroutineScope.launch { progress.snapTo(1f) }
             return
         }
@@ -217,7 +218,6 @@ private class RevealNode(
                     bounce = bounce,
                 ),
             )
-            if (key != null) AppleFluidMotion.markPlayed(key)
         }
     }
 

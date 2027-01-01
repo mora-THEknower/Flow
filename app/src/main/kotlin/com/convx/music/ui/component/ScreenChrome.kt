@@ -82,9 +82,9 @@ fun ScreenChromeBox(
                 .background(pageColor)
                 .then(chrome.screenModifier()),
             content = {
-                com.convx.music.ui.utils.ProvideUnlockCascade(scopeKey = title) {
-                    content()
-                }
+                // Skip staggered UnlockCascade inside pushed Settings pages: running 15-25 extra
+                // spring graphicsLayers during the horizontal slide causes Home <-> Settings jank.
+                content()
             },
         )
 

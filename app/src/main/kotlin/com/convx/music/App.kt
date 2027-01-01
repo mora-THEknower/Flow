@@ -163,10 +163,11 @@ class App : Application(), SingletonImageLoader.Factory {
 
     private val deferredInitializationStarted = AtomicBoolean(false)
 
-    /** Optional integrations start only after the activity has drawn and Main is idle. */
+    /** Optional integrations start only after the activity has drawn and initial scroll settles. */
     internal fun initializeAfterFirstDraw() {
         if (!deferredInitializationStarted.compareAndSet(false, true)) return
         applicationScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(3_500L)
             val loaded = runCatching { com.music.spotify.nativecore.NativeBridge.initContext(this@App) }
             Timber.tag("SpotifyEngine").i(
                 if (loaded.isSuccess) "native engine loaded" else "native engine unavailable: ${loaded.exceptionOrNull()}",
@@ -257,14 +258,19 @@ class App : Application(), SingletonImageLoader.Factory {
     }
 
     private fun observeSettingsChanges() {
+        // Single DataStore collector instead of 6 duplicate full-map decodes on startup.
         applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { it[VisitorDataKey] }
-                .distinctUntilChanged()
-                .collect { visitorData ->
-                    // A blank value is not "no account", it is a broken one: it still
-                    // gets sent as an empty X-Goog-Visitor-Id and YouTube rejects every
-                    // request. Treat it as absent so a fresh one is fetched and stored.
+            var lastVisitorData: String? = null
+            var lastDataSyncId: String? = null
+            var lastCookie: String? = null
+            var lastLocaleTriple: Triple<String?, String?, String?>? = null
+            var lastIpVersion: String? = null
+            var lastAppleArt: Boolean? = null
+
+            dataStore.data.collect { prefs ->
+                val visitorData = prefs[VisitorDataKey]
+                if (visitorData != lastVisitorData) {
+                    lastVisitorData = visitorData
                     YouTube.visitorData = visitorData?.takeIf { it.isNotBlank() && it != "null" }
                         ?: YouTube.visitorData().getOrNull()?.also { newVisitorData ->
                             dataStore.edit { settings ->
@@ -273,24 +279,17 @@ class App : Application(), SingletonImageLoader.Factory {
                         }
                     cacheAuthValue(VisitorDataKey, YouTube.visitorData)
                 }
-        }
 
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { it[DataSyncIdKey] }
-                .distinctUntilChanged()
-                .collect { dataSyncId ->
-                    // Keep the full sync ID; truncating it resets channel selection.
+                val dataSyncId = prefs[DataSyncIdKey]
+                if (dataSyncId != lastDataSyncId) {
+                    lastDataSyncId = dataSyncId
                     YouTube.dataSyncId = dataSyncId
                     cacheAuthValue(DataSyncIdKey, dataSyncId)
                 }
-        }
 
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { it[InnerTubeCookieKey] }
-                .distinctUntilChanged()
-                .collect { cookie ->
+                val cookie = prefs[InnerTubeCookieKey]
+                if (cookie != lastCookie) {
+                    lastCookie = cookie
                     try {
                         YouTube.cookie = cookie?.takeIf { it.isNotBlank() && it != "null" }
                         cacheAuthValue(InnerTubeCookieKey, cookie)
@@ -299,13 +298,11 @@ class App : Application(), SingletonImageLoader.Factory {
                         forgetAccount(this@App)
                     }
                 }
-        }
 
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { Triple(it[ContentCountryKey], it[ContentLanguageKey], it[AppLanguageKey]) }
-                .distinctUntilChanged()
-                .collect { (contentCountry, contentLanguage, appLanguage) ->
+                val localeTriple = Triple(prefs[ContentCountryKey], prefs[ContentLanguageKey], prefs[AppLanguageKey])
+                if (localeTriple != lastLocaleTriple) {
+                    lastLocaleTriple = localeTriple
+                    val (contentCountry, contentLanguage, appLanguage) = localeTriple
                     val systemLocale = Locale.getDefault()
                     val effectiveAppLocale = appLanguage
                         ?.takeUnless { it == SYSTEM_DEFAULT }
@@ -323,22 +320,19 @@ class App : Application(), SingletonImageLoader.Factory {
                             ?: "en"
                     )
                 }
-        }
 
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { it[IpVersionKey] }
-                .distinctUntilChanged()
-                .collect { ipVersion ->
+                val ipVersion = prefs[IpVersionKey]
+                if (ipVersion != lastIpVersion) {
+                    lastIpVersion = ipVersion
                     YouTube.ipVersion = ipVersion?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO
                 }
-        }
 
-        applicationScope.launch(Dispatchers.IO) {
-            dataStore.data
-                .map { (it[AppleArtworkKey] ?: true) && it[DataSaverEnabledKey] != true }
-                .distinctUntilChanged()
-                .collect { com.convx.music.utils.AppleArt.enabled = it }
+                val appleArt = (prefs[AppleArtworkKey] ?: true) && prefs[DataSaverEnabledKey] != true
+                if (appleArt != lastAppleArt) {
+                    lastAppleArt = appleArt
+                    com.convx.music.utils.AppleArt.enabled = appleArt
+                }
+            }
         }
     }
 

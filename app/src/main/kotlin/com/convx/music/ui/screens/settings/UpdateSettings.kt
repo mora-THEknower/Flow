@@ -121,7 +121,7 @@ fun UpdateSettings(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.info),
                     title = {
-                        Text("Flow ${BuildConfig.VERSION_NAME} beta 1")
+                        Text("Flow 8.0.0 beta 3")
                     },
                     description = {
                         val arch = BuildConfig.ARCHITECTURE

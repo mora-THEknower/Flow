@@ -334,7 +334,7 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                             color = AppTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                         ) {
                             Text(
-                                text = "Flow ${BuildConfig.VERSION_NAME} beta 1",
+                                text = "Flow 8.0.0 beta 3",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 style = AppTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,

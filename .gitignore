@@ -193,3 +193,7 @@ renovate.json
 !docs/KMP_DESKTOP_PROGRESS.md
 
 __pycache__/
+
+native/flow_lyrics/target/
+build_flow8_*.log
+

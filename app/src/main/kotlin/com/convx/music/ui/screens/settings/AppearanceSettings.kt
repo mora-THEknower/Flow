@@ -185,7 +185,7 @@ fun AppearanceSettings(
     )
     val (lyricsAnimationStyle, onLyricsAnimationStyleChange) = rememberEnumPreference(
         LyricsAnimationStyleKey,
-        defaultValue = LyricsAnimationStyle.FLAMINGO
+        defaultValue = LyricsAnimationStyle.APPLE_MUSIC
     )
     val (lyricsTextSize, onLyricsTextSizeChange) = rememberPreference(LyricsTextSizeKey, defaultValue = 30f)
     val (lyricsLineSpacing, onLyricsLineSpacingChange) = rememberPreference(LyricsLineSpacingKey, defaultValue = 1.3f)
@@ -796,7 +796,7 @@ enum class PlayerTextAlignment {
 
 @Composable
 fun ColumnScope.LyricsAnimationSheetContent() {
-    val (selected, onSelect) = rememberEnumPreference(LyricsAnimationStyleKey, defaultValue = LyricsAnimationStyle.FLAMINGO)
+    val (selected, onSelect) = rememberEnumPreference(LyricsAnimationStyleKey, defaultValue = LyricsAnimationStyle.APPLE_MUSIC)
     val (position, onPositionChange) = rememberEnumPreference(LyricsTextPositionKey, defaultValue = LyricsPosition.LEFT)
     val (autoScroll, onAutoScrollChange) = rememberPreference(LyricsScrollKey, defaultValue = true)
     val (swipeToChange, onSwipeToChangeChange) = rememberPreference(SwipeLyricsKey, defaultValue = false)
@@ -821,9 +821,7 @@ fun ColumnScope.LyricsAnimationSheetContent() {
         LyricsPosition.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
         LyricsPosition.RIGHT -> androidx.compose.ui.text.style.TextAlign.End
     }
-    val fill = selected == LyricsAnimationStyle.FLAMINGO || selected == LyricsAnimationStyle.KARAOKE || selected == LyricsAnimationStyle.ARCHIVE_TUNE ||
-        selected == LyricsAnimationStyle.APPLE || selected == LyricsAnimationStyle.APPLE_V2 ||
-        selected == LyricsAnimationStyle.BITCHORD
+    val fill = true
 
     run {
         Column(
@@ -925,7 +923,7 @@ fun ColumnScope.LyricsAnimationSheetContent() {
                                             1f to Color.White.copy(alpha = 0.4f),
                                         ),
                                     )
-                                    selected == LyricsAnimationStyle.GLOW -> it.copy(
+                                    selected == LyricsAnimationStyle.SPICY -> it.copy(
                                         color = selectedColor,
                                         shadow = androidx.compose.ui.graphics.Shadow(selectedColor, blurRadius = 8f + progress * 22f),
                                     )
@@ -937,14 +935,21 @@ fun ColumnScope.LyricsAnimationSheetContent() {
                             maxLines = 1,
                             modifier = Modifier.fillMaxWidth().graphicsLayer {
                                 when (selected) {
-                                    LyricsAnimationStyle.NONE -> Unit
-                                    LyricsAnimationStyle.FADE -> alpha = 0.45f + progress * 0.55f
-                                    LyricsAnimationStyle.SLIDE -> {
-                                        translationX = (1f - progress) * 28.dp.toPx() * if (position == LyricsPosition.RIGHT) -1f else 1f
-                                        alpha = 0.5f + progress * 0.5f
+                                    LyricsAnimationStyle.SPICY -> {
+                                        scaleX = 0.96f + progress * 0.08f
+                                        scaleY = scaleX
+                                        translationY = -progress * 4.dp.toPx()
+                                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                                            when (position) {
+                                                LyricsPosition.LEFT -> 0f
+                                                LyricsPosition.CENTER -> 0.5f
+                                                LyricsPosition.RIGHT -> 1f
+                                            },
+                                            0.5f,
+                                        )
                                     }
                                     else -> {
-                                        scaleX = 0.94f + progress * 0.06f
+                                        scaleX = 0.96f + progress * 0.04f
                                         scaleY = scaleX
                                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
                                             when (position) {

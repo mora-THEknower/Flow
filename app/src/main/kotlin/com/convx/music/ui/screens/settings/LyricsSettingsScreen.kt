@@ -48,7 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 /** Minimalist lyrics look & sources screen: calm 3-group layout with progressive disclosure. */
 @Composable
 fun LyricsSettingsScreen(navController: NavController) {
-    val (animationStyle, selectAnimationStyle) = rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.FLAMINGO)
+    val (animationStyle, selectAnimationStyle) = rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.APPLE_MUSIC)
     var showStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showApiKeyField by rememberSaveable { mutableStateOf(false) }
     if (showStyleDialog) {
@@ -133,40 +133,6 @@ fun LyricsSettingsScreen(navController: NavController) {
                         onClick = { onStandardBlurChange(!standardBlur) },
                     ),
                 )
-                if (animationStyle == LyricsAnimationStyle.FLAMINGO) {
-                    add(
-                        IosSettingsItem(
-                            icon = painterResource(R.drawable.lyrics),
-                            title = { Text(stringResource(R.string.flamingo_bright_singing_words)) },
-                            trailingContent = { Switch(checked = brightSingingWords, onCheckedChange = onBrightSingingWordsChange) },
-                            onClick = { onBrightSingingWordsChange(!brightSingingWords) },
-                        ),
-                    )
-                    add(
-                        IosSettingsItem(
-                            icon = painterResource(R.drawable.graphic_eq),
-                            title = { Text(stringResource(R.string.flamingo_word_swell)) },
-                            trailingContent = { Switch(checked = wordSwell, onCheckedChange = onWordSwellChange) },
-                            onClick = { onWordSwellChange(!wordSwell) },
-                        ),
-                    )
-                    add(
-                        IosSettingsItem(
-                            icon = painterResource(R.drawable.palette),
-                            title = { Text(stringResource(R.string.flamingo_glow_color)) },
-                            trailingContent = {
-                                Box(
-                                    Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                        .background(glowColor)
-                                        .border(1.dp, Color.Gray.copy(alpha = 0.5f), CircleShape),
-                                )
-                            },
-                            onClick = { showGlowColorPicker = true },
-                        ),
-                    )
-                }
             },
         )
         IosSettingsGroup(title = "Sources", items = listOf(

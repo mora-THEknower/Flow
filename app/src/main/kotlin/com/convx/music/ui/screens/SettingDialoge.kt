@@ -309,7 +309,7 @@ fun SettingDialoge(
                         option = option,
                         tintColor = onPrimaryColor,
                         textColor = onPrimaryColor,
-                        trailingText = if (option.title == "About") "${BuildConfig.VERSION_NAME} beta 1" else null,
+                        trailingText = if (option.title == "About") "8.0.0 beta 3" else null,
                         onClick = {
                             if (option.title == "Settings") {
                                 onNavigate("settings")

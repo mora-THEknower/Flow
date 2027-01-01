@@ -1,0 +1,20 @@
+[package]
+name = "flow_lyrics"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "flow_lyrics"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

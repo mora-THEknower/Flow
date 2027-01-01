@@ -101,7 +101,7 @@ fun TopFadeBlur(
 
     val density = LocalDensity.current
     val inputScale = remember(blurStyle) {
-        HazeInputScale.Fixed(if (blurStyle == TopBarBlurStyle.HAZE_PROGRESSIVE) 0.5f else 0.25f)
+        HazeInputScale.Fixed(0.25f)
     }
     val progressiveBlur = remember(height, solid, density) {
         HazeProgressive.verticalGradient(

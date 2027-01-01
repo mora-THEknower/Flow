@@ -79,8 +79,9 @@ fun AppNavHost(
                 isMorphRoute(targetState.destination.route) ->
                     fadeOut(Motion.artwork(), targetAlpha = 0.7f)
                 else ->
-                    slideOutHorizontally(pushSpring) { Motion.parallaxOffset(it) } +
-                        fadeOut(tween(360, easing = Motion.PushEasing), targetAlpha = AppleFluidMotion.PUSH_DIM_ALPHA)
+                    // Pure hardware translationX: avoids allocating a full-screen offscreen alpha
+                    // buffer for Home (hundreds of cards/artworks) during Home <-> Settings slides.
+                    slideOutHorizontally(pushSpring) { Motion.parallaxOffset(it) }
             }
         },
         popEnterTransition = {
@@ -91,8 +92,7 @@ fun AppNavHost(
                 isMorphRoute(initialState.destination.route) ->
                     EnterTransition.None
                 else ->
-                    slideInHorizontally(pushSpring) { Motion.parallaxOffset(-it) } +
-                        fadeIn(tween(320, easing = Motion.PushEasing), initialAlpha = AppleFluidMotion.PUSH_DIM_ALPHA)
+                    slideInHorizontally(pushSpring) { Motion.parallaxOffset(-it) }
             }
         },
         popExitTransition = {

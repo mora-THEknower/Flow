@@ -93,6 +93,7 @@ import com.convx.music.ui.screens.settings.AccountSettingsScreen
 import com.convx.music.ui.screens.settings.StorageSettings
 import com.convx.music.ui.screens.settings.ThemeScreen
 import com.convx.music.ui.screens.settings.AiSettings
+import com.convx.music.ui.screens.settings.LyraAiSettingsScreen
 import com.convx.music.ui.screens.settings.integrations.IntegrationScreen
 import com.convx.music.ui.screens.settings.integrations.ListenTogetherSettings
 import com.convx.music.ui.screens.ambient.AmbientModeScreen
@@ -550,6 +551,10 @@ fun NavGraphBuilder.navigationBuilder(
         RomanizationSettings(navController, scrollBehavior)
     }
 
+    sharedComposable("settings/lyra") {
+        LyraAiSettingsScreen(navController, scrollBehavior)
+    }
+
     sharedComposable("settings/ai") {
         AiSettings(navController, scrollBehavior)
     }
@@ -738,41 +743,66 @@ private fun NavGraphBuilder.sharedComposable(
 ): Unit {
     val detail = isMorphRoute(route)
     val collection = route.startsWith("album/") || route.contains("playlist/")
+    val isSettings = route == Screens.Settings.route || route.startsWith("settings/")
     val darkRoute = com.convx.music.ui.theme.isForcedDarkRoute(route)
+    val pushSpring = com.convx.music.ui.utils.AppleFluidMotion.pushSpring()
+    val popTween = com.convx.music.ui.utils.AppleFluidMotion.pushPopTween()
     composable(
         route = route,
         arguments = arguments,
         enterTransition = {
-            if (collection) {
-                if (com.convx.music.ui.utils.isLibraryArtworkMorph()) fadeIn(tween(PageEnterMillis))
-                else slideInHorizontally(Motion.collectionPush()) { it }
-            } else if (detail) {
-                slideInHorizontally(tween(PageEnterMillis, easing = FastOutSlowInEasing)) { it } +
-                    fadeIn(tween(PageEnterMillis, easing = FastOutSlowInEasing))
-            } else {
-                fadeIn(tween(Motion.PushMillis))
+            when {
+                collection ->
+                    if (com.convx.music.ui.utils.isLibraryArtworkMorph()) fadeIn(tween(PageEnterMillis))
+                    else slideInHorizontally(Motion.collectionPush()) { it }
+                detail ->
+                    slideInHorizontally(tween(PageEnterMillis, easing = FastOutSlowInEasing)) { it } +
+                        fadeIn(tween(PageEnterMillis, easing = FastOutSlowInEasing))
+                isSettings ->
+                    // Pure hardware translationX: Apple UINavigationController push without alpha flash.
+                    slideInHorizontally(pushSpring) { it }
+                else ->
+                    fadeIn(tween(Motion.PushMillis))
             }
         },
         exitTransition = {
             val nextCollection = targetState.destination.route?.let { it.startsWith("album/") || it.contains("playlist/") } == true
-            if (nextCollection) fadeOut(tween(PageExitMillis), targetAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
-            else fadeOut(tween(PageExitMillis), targetAlpha = 0.7f)
+            val nextSettings = targetState.destination.route?.let { it == Screens.Settings.route || it.startsWith("settings/") } == true
+            when {
+                nextCollection ->
+                    fadeOut(tween(PageExitMillis), targetAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
+                isSettings || nextSettings ->
+                    slideOutHorizontally(pushSpring) { Motion.parallaxOffset(it) }
+                else ->
+                    fadeOut(tween(PageExitMillis), targetAlpha = 0.7f)
+            }
         },
         popEnterTransition = {
             val leavingCollection = initialState.destination.route?.let { it.startsWith("album/") || it.contains("playlist/") } == true
-            if (leavingCollection) fadeIn(tween(PageEnterMillis), initialAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
-            else fadeIn(tween(PageEnterMillis), initialAlpha = 0.7f)
+            val leavingSettings = initialState.destination.route?.let { it == Screens.Settings.route || it.startsWith("settings/") } == true
+            when {
+                leavingCollection ->
+                    fadeIn(tween(PageEnterMillis), initialAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
+                isSettings || leavingSettings ->
+                    slideInHorizontally(pushSpring) { Motion.parallaxOffset(-it) }
+                else ->
+                    fadeIn(tween(PageEnterMillis), initialAlpha = 0.7f)
+            }
         },
         popExitTransition = {
-            if (collection) {
-                if (com.convx.music.ui.utils.isLibraryArtworkMorph()) fadeOut(tween(PageExitMillis))
-                else slideOutHorizontally(Motion.collectionPush()) { it }
-            } else if (detail) {
-                // Tween, not spring: predictive back scrubs this by gesture progress.
-                slideOutHorizontally(tween(PageExitMillis, easing = FastOutSlowInEasing)) { it / 4 } +
-                    fadeOut(tween(PageExitMillis, easing = FastOutSlowInEasing))
-            } else {
-                fadeOut(Motion.appearExit())
+            when {
+                collection ->
+                    if (com.convx.music.ui.utils.isLibraryArtworkMorph()) fadeOut(tween(PageExitMillis))
+                    else slideOutHorizontally(Motion.collectionPush()) { it }
+                detail ->
+                    // Tween, not spring: predictive back scrubs this by gesture progress.
+                    slideOutHorizontally(tween(PageExitMillis, easing = FastOutSlowInEasing)) { it / 4 } +
+                        fadeOut(tween(PageExitMillis, easing = FastOutSlowInEasing))
+                isSettings ->
+                    // Tween (not spring) so Android Predictive Back scrubs smoothly at 1:1 finger progress.
+                    slideOutHorizontally(popTween) { it }
+                else ->
+                    fadeOut(Motion.appearExit())
             }
         },
     ) { entry ->

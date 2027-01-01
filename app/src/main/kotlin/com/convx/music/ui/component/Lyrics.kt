@@ -458,7 +458,7 @@ fun Lyrics(
     val flamingoBrightSingingWords by rememberPreference(FlamingoBrightSingingWordsKey, true)
     val flamingoWordSwell by rememberPreference(FlamingoWordSwellKey, true)
     val flamingoGlowColor by rememberPreference(FlamingoGlowColorKey, 0xFFFFFFFF.toInt())
-    val lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.FLAMINGO)
+    val lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.APPLE_MUSIC)
     val lyricsFontSelection by rememberPreference(com.convx.music.constants.LyricsFontKey, "default")
     val lyricsFontFamily = com.convx.music.lyrics.rememberLyricsFont(lyricsFontSelection)
     val storedLyricsTextSize by rememberPreference(LyricsTextSizeKey, 30f)
@@ -498,7 +498,8 @@ fun Lyrics(
         if (lyrics == null || lyrics == LYRICS_NOT_FOUND) {
             emptyList()
         } else {
-            val hasTimestamps = lyrics.startsWith("[")
+            val trimmedLyrics = lyrics.trimStart().removePrefix("\"")
+            val hasTimestamps = trimmedLyrics.startsWith("[")
             val isRussianLyrics = romanizeRussianLyrics && !romanizeCyrillicByLine && isRussian(lyrics)
             val isUkrainianLyrics = romanizeUkrainianLyrics && !romanizeCyrillicByLine && isUkrainian(lyrics)
             val isSerbianLyrics = romanizeSerbianLyrics && !romanizeCyrillicByLine && isSerbian(lyrics)
@@ -513,13 +514,27 @@ fun Lyrics(
                 lyrics.lines().mapIndexed { index, line -> LyricsEntry(index * 100L, line) }
             }
 
-            val romanizedEntries = entries.map { entry ->
+            val romanizedEntries = entries.mapIndexed { idx, entry ->
                 val text = entry.text
+                val ensuredWords = if (hasTimestamps && entry.words.isNullOrEmpty() && text.isNotBlank()) {
+                    val tokens = text.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                    if (tokens.isNotEmpty()) {
+                        val nextMs = entries.getOrNull(idx + 1)?.time?.takeIf { it > entry.time } ?: (entry.time + 2_600L)
+                        val spanSec = (nextMs - entry.time).coerceIn(600L, 6_000L) / 1000.0
+                        val step = spanSec / tokens.size
+                        val baseSec = entry.time / 1000.0
+                        tokens.mapIndexed { wIdx, w ->
+                            com.convx.music.lyrics.WordTimestamp(w, baseSec + wIdx * step, baseSec + (wIdx + 1) * step)
+                        }
+                    } else null
+                } else {
+                    entry.words
+                }
                 val newEntry = if (hasTimestamps) {
                     LyricsEntry(
                         time = entry.time,
                         text = text,
-                        words = entry.words,
+                        words = ensuredWords,
                         agent = entry.agent,
                         isBackground = entry.isBackground,
                     )
@@ -569,7 +584,7 @@ fun Lyrics(
     }
     val isSynced =
         remember(lyrics) {
-            !lyrics.isNullOrEmpty() && lyrics.startsWith("[")
+            !lyrics.isNullOrEmpty() && lyrics.trimStart().removePrefix("\"").startsWith("[")
         }
 
     val translationStatus by LyricsTranslationHelper.status.collectAsStateWithLifecycle()
@@ -688,9 +703,10 @@ fun Lyrics(
     val usesArchiveTuneRenderer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
         lyricsAnimationStyle == LyricsAnimationStyle.ARCHIVE_TUNE &&
         lines.hasKaraokeTimings()
-    val usesFlamingoRenderer = lyricsAnimationStyle == LyricsAnimationStyle.FLAMINGO && lines.isNotEmpty()
-    val usesCrawlRenderer = lyricsAnimationStyle == LyricsAnimationStyle.STAR_CRAWL && lines.isNotEmpty()
-    val hasProviderRow = isLyricsProviderShown && !usesArchiveTuneRenderer && !usesFlamingoRenderer && !usesCrawlRenderer
+    val usesFlow7Renderer = (lyricsAnimationStyle == LyricsAnimationStyle.APPLE_MUSIC ||
+            lyricsAnimationStyle == LyricsAnimationStyle.SPICY ||
+            lyricsAnimationStyle == LyricsAnimationStyle.KARAOKE_FLOW7) && lines.isNotEmpty()
+    val hasProviderRow = isLyricsProviderShown && !usesArchiveTuneRenderer && !usesFlow7Renderer
 
     val lazyListState = rememberLazyListState()
     val rubber = rememberLyricRubber(lazyListState)
@@ -754,11 +770,12 @@ fun Lyrics(
         selectedIndices.clear()
     }
 
-    LaunchedEffect(lyrics) {
-        if (lyrics.isNullOrEmpty() || !lyrics.startsWith("[")) {
+    LaunchedEffect(lyrics, isPlaying, usesFlow7Renderer, usesArchiveTuneRenderer) {
+        if (lyrics.isNullOrEmpty() || !lyrics.trimStart().removePrefix("\"").startsWith("[") || usesFlow7Renderer || usesArchiveTuneRenderer) {
             currentLineIndex = -1
             return@LaunchedEffect
         }
+        if (!isPlaying) return@LaunchedEffect
         while (isActive) {
             delay(100) // Line positions only need ~10Hz; word animation reads this position
             val sliderPosition = sliderPositionProvider()
@@ -793,7 +810,7 @@ fun Lyrics(
         initialScrollDone = false
     }
     LaunchedEffect(currentLineIndex, lastPreviewTime, initialScrollDone, isAutoScrollEnabled, scrollLyrics, isSeeking, hasProviderRow, lines, lazyListState.layoutInfo.totalItemsCount) {
-        if (!isSynced || usesFlamingoRenderer || usesCrawlRenderer || usesArchiveTuneRenderer || !scrollLyrics) return@LaunchedEffect
+        if (!isSynced || usesFlow7Renderer || usesArchiveTuneRenderer || !scrollLyrics) return@LaunchedEffect
         // The playhead-to-line lookup starts asynchronously. Don't interpret its
         // initial -1 as line zero and briefly jump to the start of the lyrics.
         if (currentLineIndex < 0) return@LaunchedEffect
@@ -839,38 +856,35 @@ fun Lyrics(
 
         if (lyrics == LYRICS_NOT_FOUND || (lyrics != null && lines.all { it.text.isBlank() })) {
             LyricsEmptyNote(fontFamily = lyricsFontFamily, color = AppTheme.colorScheme.secondary)
-        } else if (usesCrawlRenderer) {
+        } else if (usesFlow7Renderer) {
             val lyricsOffset = currentSong?.song?.lyricsOffset?.toLong() ?: 0L
-            StarCrawlLyrics(
+            val flow7Mode = when (lyricsAnimationStyle) {
+                LyricsAnimationStyle.SPICY -> com.convx.music.ui.player.lyrics.Flow7LyricsMode.SPICY
+                LyricsAnimationStyle.KARAOKE_FLOW7 -> com.convx.music.ui.player.lyrics.Flow7LyricsMode.KARAOKE
+                else -> com.convx.music.ui.player.lyrics.Flow7LyricsMode.APPLE_MUSIC
+            }
+            val flow7Align = when (lyricsTextPosition) {
+                LyricsPosition.CENTER -> TextAlign.Center
+                LyricsPosition.RIGHT -> TextAlign.End
+                LyricsPosition.LEFT -> TextAlign.Start
+            }
+            com.convx.music.ui.player.lyrics.Flow7LyricsView(
+                mode = flow7Mode,
                 lines = lines,
+                positionMs = { (sliderPositionProvider() ?: playerConnection.player.currentPosition) + lyricsOffset },
+                isPlaying = isPlaying,
                 fontFamily = lyricsFontFamily,
                 fontSize = lyricsTextSize,
-                positionMs = { (sliderPositionProvider() ?: playerConnection.player.currentPosition) + lyricsOffset },
+                lineSpacing = lyricsLineSpacing,
+                textColor = textColor,
+                textAlign = flow7Align,
+                showTranslation = hasActiveTranslations,
+                useBlur = lyricsStandardBlur,
+                glowEnabled = lyricsGlowEffect,
                 isSynced = isSynced,
                 autoScrollEnabled = scrollLyrics,
                 onSeek = { if (isSynced && changeLyrics && !isGuest) playerConnection.player.seekTo((it.toLong() - lyricsOffset).coerceAtLeast(0)) },
                 modifier = Modifier.fillMaxSize(),
-            )
-        } else if (usesFlamingoRenderer) {
-            val lyricsOffset = currentSong?.song?.lyricsOffset?.toLong() ?: 0L
-            FlamingoLyrics(
-                fontFamily = lyricsFontFamily,
-                fontSize = lyricsTextSize,
-                lineSpacing = lyricsLineSpacing,
-                showTranslation = hasActiveTranslations,
-                lines = lines,
-                positionMs = { (sliderPositionProvider() ?: playerConnection.player.currentPosition) + lyricsOffset },
-                useBlur = lyricsStandardBlur,
-                isSynced = isSynced,
-                autoScrollEnabled = scrollLyrics,
-                glow = lyricsGlowEffect,
-                isPlaying = isPlaying,
-                glowColor = Color(flamingoGlowColor),
-                brightSingingWords = flamingoBrightSingingWords,
-                wordSwell = flamingoWordSwell,
-                artistName = mediaMetadata?.artists?.joinToString { it.name },
-                onSeek = { if (isSynced && changeLyrics && !isGuest) playerConnection.player.seekTo((it.toLong() - lyricsOffset).coerceAtLeast(0)) },
-                modifier = Modifier.fillMaxSize().fadingEdge(vertical = 64.dp),
             )
         } else if (
             // This renderer needs API 29; older devices use the regular list below.
@@ -882,11 +896,12 @@ fun Lyrics(
             KaraokeLyrics(
                 fontFamily = lyricsFontFamily,
                 lines = lines,
-                positionMs = { currentPlaybackPosition + lyricsOffset },
+                positionMs = { (sliderPositionProvider() ?: playerConnection.player.currentPosition) + lyricsOffset },
                 textColor = textColor,
                 listState = lazyListState,
                 fontSize = lyricsTextSize,
                 lineSpacing = lyricsLineSpacing,
+                useBlur = lyricsStandardBlur,
                 wordGlowEnabled = lyricsGlowEffect,
                 onLineClick = { startMs ->
                     if (changeLyrics) playerConnection.player.seekTo(startMs.toLong())
@@ -982,10 +997,7 @@ fun Lyrics(
                     Box(Modifier.lyricRubber(rubber, index + if (hasProviderRow) 1 else 0)) {
                     run {
                     val isSelected = selectedIndices.contains(index)
-                    if ((lyricsAnimationStyle == LyricsAnimationStyle.BITCHORD ||
-                            lyricsAnimationStyle == LyricsAnimationStyle.CONVX_1) &&
-                        itemWords.isNotEmpty()
-                    ) {
+                    if (false) {
                         val currentLineTime = if (displayedCurrentLineIndex >= 0 && displayedCurrentLineIndex < lines.size) {
                             lines[displayedCurrentLineIndex].time
                         } else -1L
@@ -1053,7 +1065,7 @@ fun Lyrics(
                             }
                         )
                         return@run
-                    } else if (lyricsAnimationStyle == LyricsAnimationStyle.FLAMINGO) {
+                    } else if (false) {
                         val currentLineTime = if (displayedCurrentLineIndex >= 0 && displayedCurrentLineIndex < lines.size) {
                             lines[displayedCurrentLineIndex].time
                         } else -1L
@@ -1246,7 +1258,7 @@ fun Lyrics(
                         val hasWordTimings = if (romanizeAsMain && isRomanizedAvailable) false else itemWords.isNotEmpty()
                         
                         // Word-by-word animation styles
-                        if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.NONE) {
+                        if (false) {
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1295,7 +1307,7 @@ fun Lyrics(
                                 textAlign = alignment,
                                 lineHeight = (lyricsTextSize * lyricsLineSpacing.coerceAtMost(1.3f)).sp
                             )
-                        } else if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.FADE) {
+                        } else if (false) { // removed style FADE
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1351,7 +1363,7 @@ fun Lyrics(
                                 textAlign = alignment,
                                 lineHeight = (lyricsTextSize * lyricsLineSpacing.coerceAtMost(1.3f)).sp
                             )
-                        } else if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.GLOW) {
+                        } else if (false) { // removed style GLOW
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1399,7 +1411,7 @@ fun Lyrics(
                                 textAlign = alignment,
                                 lineHeight = (lyricsTextSize * lyricsLineSpacing.coerceAtMost(1.3f)).sp
                             )
-                        } else if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.SLIDE) {
+                        } else if (false) { // removed style SLIDE
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1450,7 +1462,7 @@ fun Lyrics(
                                 }
                             }
                             Text(text = styledText, fontSize = lyricsTextSize.sp, textAlign = alignment, lineHeight = (lyricsTextSize * lyricsLineSpacing).sp)
-                        } else if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.KARAOKE) {
+                        } else if (false) { // removed style KARAOKE
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1512,7 +1524,7 @@ fun Lyrics(
                                 }
                             }
                             Text(text = styledText, fontSize = lyricsTextSize.sp, textAlign = alignment, lineHeight = (lyricsTextSize * lyricsLineSpacing.coerceAtMost(1.3f)).sp)
-                        } else if (hasWordTimings && lyricsAnimationStyle == LyricsAnimationStyle.APPLE) {
+                        } else if (false) { // removed style APPLE
                             val styledText = buildAnnotatedString {
                                 itemWords.forEachIndexed { wordIndex, word ->
                                     val wordStartMs = (word.startTime * 1000).toLong()
@@ -1565,7 +1577,7 @@ fun Lyrics(
                                 }
                             }
                             Text(text = styledText, fontSize = lyricsTextSize.sp, textAlign = alignment, lineHeight = (lyricsTextSize * lyricsLineSpacing.coerceAtMost(1.3f)).sp)
-                        } else if (lyricsAnimationStyle == LyricsAnimationStyle.APPLE_V2) {
+                        } else if (false) { // removed style APPLE_V2
                             val nextEntryTime = lines.getOrNull(index + 1)?.time
                             val duration = remember(item.time, nextEntryTime) {
                                 if (nextEntryTime != null) nextEntryTime - item.time else 4000L
@@ -1675,7 +1687,7 @@ fun Lyrics(
                                     }
                                 }
                             }
-                        } else if (lyricsAnimationStyle == LyricsAnimationStyle.LYRICS_V2) {
+                        } else if (false) { // removed style LYRICS_V2
                             LyricsLineV2(
                 fontFamily = lyricsFontFamily,
                                 entry = item,
@@ -1815,9 +1827,7 @@ fun Lyrics(
                         }
                         
                         // These animation styles render translations themselves.
-                        if (hasActiveTranslations && 
-                            lyricsAnimationStyle != LyricsAnimationStyle.LYRICS_V2 && 
-                            lyricsAnimationStyle != LyricsAnimationStyle.APPLE_V2) {
+                        if (hasActiveTranslations) {
                             val translatedText by item.translatedTextFlow.collectAsStateWithLifecycle()
                             translatedText?.let { translated ->
                                         Text(

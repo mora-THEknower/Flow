@@ -13,9 +13,9 @@ import androidx.compose.runtime.withFrameNanos
 import com.convx.music.ui.utils.lastNavWasPop
 import kotlinx.coroutines.flow.collectLatest
 
-// Covers the 360ms critically damped push/pop plus frame-delivery jitter; avoids mid-flight blur snaps.
-private const val PushTransitionFreezeWindowNs = 400_000_000L
-private const val TabTransitionFreezeWindowNs = 260_000_000L
+// Covers the 320ms critically damped push/pop plus frame-delivery jitter; avoids mid-flight blur snaps.
+private const val PushTransitionFreezeWindowNs = 340_000_000L
+private const val TabTransitionFreezeWindowNs = 220_000_000L
 
 private val PrimaryTabRoutes = setOf("home", "radio", "library", "explore", "search_input")
 

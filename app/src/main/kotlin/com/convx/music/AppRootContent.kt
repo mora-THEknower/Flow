@@ -839,7 +839,7 @@ internal fun AppRootContent(
                 // to avoid a RenderNode cycle.
                 Box(
                     Modifier.fillMaxSize().then(
-                        if (AppRoutePolicy.isWebViewRoute(currentRoute)) Modifier else Modifier.layerBackdrop(menuBackdrop),
+                        if (AppRoutePolicy.isWebViewRoute(currentRoute) || isSettingsRoute) Modifier else Modifier.layerBackdrop(menuBackdrop),
                     ),
                 ) {
                     Scaffold(
@@ -913,6 +913,7 @@ internal fun AppRootContent(
                                     // routes are active or glass is unavailable or unused.
                                     .then(
                                         if (DIAG_DISABLE_BACKDROP ||
+                                            isSettingsRoute ||
                                             AppRoutePolicy.isWebViewRoute(currentRoute) ||
                                             !glassAllowed ||
                                             // The direct top blur samples it too (instead

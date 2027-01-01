@@ -64,7 +64,7 @@ fun UpdateScreen(navController: NavHostController, viewModel: UpdateViewModel = 
                     else {
                         SymbolIcon(symbol = sf("arrow.down.circle"), contentDescription = null, size = 48.dp)
                         Text(stringResource(if (!state.enabled) R.string.updater_channel_disabled else if (state.phase == UpdatePhase.CHECKING) R.string.checking_for_updates else if (state.error != null) R.string.cant_check_updates else R.string.on_latest_version), style = AppTheme.typography.headlineSmall)
-                        Text("Current version: Flow ${BuildConfig.VERSION_NAME} beta 1", color = AppTheme.colorScheme.onSurfaceVariant)
+                        Text("Current version: Flow 8.0.0 beta 3", color = AppTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -181,6 +181,12 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+# Flow 7 Rust lyrics parser JNI bridge
+-keep class com.convx.music.lyrics.FlowLyricsNative { *; }
+-keepclassmembers class com.convx.music.lyrics.FlowLyricsNative {
+    native <methods>;
+}
+
 # ONNX Runtime's native code looks up its Java classes (OrtException, OrtSession, ...)
 # by name via JNI; renamed classes abort the process in OrtSession.createSession.
 -keep class ai.onnxruntime.** { *; }

@@ -57,14 +57,13 @@ Lcom/convx/music/ui/component/ItemsKt;
 HSPLcom/convx/music/ui/player/MiniPlayerKt;->**(**)**
 HSPLcom/convx/music/ui/player/PlayerKt;->**(**)**
 HSPLcom/convx/music/ui/component/LyricsKt;->**(**)**
-HSPLcom/convx/music/ui/component/FlamingoLyricsKt;->**(**)**
-HSPLcom/convx/music/ui/component/flamingo/FlamingoLyricViewKt;->**(**)**
-HSPLcom/convx/music/ui/component/flamingo/SweepBrushKt;->**(**)**
-HSPLcom/convx/music/ui/component/flamingo/LyricsGlowKt;->**(**)**
+HSPLcom/convx/music/lyrics/FlowLyricsNative;->**(**)**
+HSPLcom/convx/music/ui/player/lyrics/Flow7LyricsRenderersKt;->**(**)**
+HSPLcom/convx/music/ui/screens/settings/LyraAiSettingsScreenKt;->**(**)**
 HSPLcom/convx/music/ui/component/LyricsFollowScrollKt;->**(**)**
-Lcom/convx/music/ui/component/flamingo/FlamingoLyricViewKt;
-Lcom/convx/music/ui/component/flamingo/SweepBrushKt;
-Lcom/convx/music/ui/component/flamingo/LyricsGlowKt;
+Lcom/convx/music/lyrics/FlowLyricsNative;
+Lcom/convx/music/ui/player/lyrics/Flow7LyricsRenderersKt;
+Lcom/convx/music/ui/screens/settings/LyraAiSettingsScreenKt;
 
 # Playback, networking & database core
 HSPLcom/convx/music/playback/MusicService;->**(**)**
@@ -75,3 +74,18 @@ Lcom/convx/music/db/DatabaseDao_Impl;
 Lcom/music/innertube/YouTube;
 Lcom/music/innertube/InnerTube;
 Lcom/convx/music/utils/LocalKeystoreVault;
+
+# Core Compose, Coil & Haze hot paths (cuts first-minute ART JIT compilation burn)
+Landroidx/compose/runtime/ComposerImpl;
+Landroidx/compose/runtime/SlotTable;
+Landroidx/compose/runtime/snapshots/SnapshotKt;
+Landroidx/compose/foundation/lazy/LazyListState;
+Landroidx/compose/foundation/lazy/LazyListKt;
+Landroidx/compose/foundation/lazy/layout/LazyLayoutKt;
+Landroidx/compose/ui/node/LayoutNode;
+Landroidx/compose/ui/node/MeasureAndLayoutDelegate;
+Landroidx/compose/ui/platform/AndroidComposeView;
+Landroidx/compose/ui/graphics/GraphicsLayerElement;
+Lcoil3/RealImageLoader;
+Ldev/chrisbanes/haze/HazeNode;
+Lcom/convx/music/lyrics/TimedLyricsParser;

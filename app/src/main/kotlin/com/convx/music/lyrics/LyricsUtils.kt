@@ -349,7 +349,8 @@ object LyricsUtils {
     private val CJK_PUNCTUATION_SPACING_REGEX =
         Regex("\\s+([\uFF0C\u3002\uFF01\uFF1F\uFF1B\uFF1A\u3001\uFF08\uFF09\u300A\u300B\u3008\u3009\u3010\u3011\u300E\u300F\u300C\u300D])")
 
-    fun parseLyrics(lyrics: String): List<LyricsEntry> = TimedLyricsParser.parse(lyrics)
+    fun parseLyrics(lyrics: String): List<LyricsEntry> =
+        FlowLyricsNative.parseLrc(lyrics) ?: TimedLyricsParser.parse(lyrics)
 
     fun findCurrentLineIndex(
         lines: List<LyricsEntry>,
