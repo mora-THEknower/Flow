@@ -6,6 +6,8 @@
 package com.convx.music.ui.screens
 
 import com.convx.music.ui.utils.plusStart
+import com.convx.music.ui.utils.appleHorizontalReveal
+import com.convx.music.ui.utils.appleScrollReveal
 import com.convx.music.ui.utils.appleUnlockEntrance
 import com.convx.music.ui.utils.bleedStart
 import com.convx.music.ui.component.sf
@@ -162,7 +164,7 @@ internal fun LazyListScope.figmaRail(
         val railState = rememberLazyListState()
         Column(
             Modifier
-                .appleUnlockEntrance(cascadeIndex)
+                .appleScrollReveal()
                 .animateItem(),
         ) {
         if (hero) {
@@ -194,7 +196,9 @@ internal fun LazyListScope.figmaRail(
                         title = item.title,
                         subtitle = item.shelfSubtitle(),
                         onClick = { deps.openYtItem(item) },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier
+                            .appleHorizontalReveal()
+                            .animateItem(),
                     ) {
                         if (hero) {
                             FigmaTopPickCard(item = item)

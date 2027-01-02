@@ -73,7 +73,6 @@ import com.convx.music.ui.screens.settings.diy.PlayerIconsScreen
 import com.convx.music.ui.screens.settings.diy.PresetsScreen
 import com.convx.music.ui.screens.settings.FontSelectionScreen
 import com.convx.music.ui.screens.settings.GlassEffectSettings
-import com.convx.music.ui.screens.settings.PlayerThemeScreen
 import com.convx.music.ui.screens.settings.BackupAndRestore
 import com.convx.music.ui.screens.settings.CrashLogsSettingsScreen
 import com.convx.music.ui.screens.settings.SpotifyScreen
@@ -513,10 +512,6 @@ fun NavGraphBuilder.navigationBuilder(
         AmbientModeSettings(navController, scrollBehavior)
     }
 
-    sharedComposable("settings/appearance/playertheme") {
-        PlayerThemeScreen(navController, scrollBehavior)
-    }
-
     sharedComposable("settings/appearance/liquidglass") {
         GlassEffectSettings(navController, scrollBehavior)
     }
@@ -772,7 +767,7 @@ private fun NavGraphBuilder.sharedComposable(
                 nextCollection ->
                     fadeOut(tween(PageExitMillis), targetAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
                 isSettings || nextSettings ->
-                    slideOutHorizontally(pushSpring) { Motion.parallaxOffset(it) }
+                    slideOutHorizontally(popTween) { Motion.parallaxOffset(it) }
                 else ->
                     fadeOut(tween(PageExitMillis), targetAlpha = 0.7f)
             }
@@ -784,7 +779,9 @@ private fun NavGraphBuilder.sharedComposable(
                 leavingCollection ->
                     fadeIn(tween(PageEnterMillis), initialAlpha = if (com.convx.music.ui.utils.isLibraryArtworkMorph()) 0f else .999f)
                 isSettings || leavingSettings ->
-                    slideInHorizontally(pushSpring) { Motion.parallaxOffset(-it) }
+                    // Exact same popTween as popExitTransition so back button & predictive back
+                    // gesture move in 1:1 locked parallax with zero flash or velocity mismatch.
+                    slideInHorizontally(popTween) { Motion.parallaxOffset(-it) }
                 else ->
                     fadeIn(tween(PageEnterMillis), initialAlpha = 0.7f)
             }

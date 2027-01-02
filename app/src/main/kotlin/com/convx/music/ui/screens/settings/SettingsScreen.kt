@@ -125,7 +125,9 @@ fun SettingsScreen(
 
     var query by rememberSaveable { mutableStateOf("") }
     var selectedHubId by rememberSaveable { mutableStateOf(SettingsHubs.player.id) }
-    val searchEntries = rememberSearchEntries()
+    // Defer building the full searchable index until the user actually searches:
+    // eliminates Main-thread stalls on the very first frame of Home -> Settings.
+    val searchEntries = if (query.isNotBlank()) rememberSearchEntries() else emptyList()
 
     BoxWithConstraints(Modifier.fillMaxSize().background(IosTheme.colors.systemGroupedBackground)) {
         val split = maxWidth >= SplitWidth

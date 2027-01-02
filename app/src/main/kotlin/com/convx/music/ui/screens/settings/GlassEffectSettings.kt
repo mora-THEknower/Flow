@@ -303,7 +303,13 @@ fun GlassEffectSettings(
         textColor = textColor,
     )
 
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    // Opaque grouped background prevents transparent bleed-through during horizontal push/pop slides.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(com.convx.music.ui.ios.foundation.IosTheme.colors.systemGroupedBackground),
+        contentAlignment = Alignment.TopCenter,
+    ) {
     Column(
         Modifier
             .widthIn(max = 720.dp)
@@ -313,12 +319,9 @@ fun GlassEffectSettings(
     ) {
         GlassLivePreview(
             config = previewConfig,
-            // The settings Column insets everything by 16dp, which left the preview
-            // narrower than the bar it is previewing. Bleed most of that back out.
             modifier = Modifier
                 .bleedHorizontally(10.dp)
-                .padding(top = 8.dp, bottom = 16.dp)
-                .animateContentSize(),
+                .padding(top = 8.dp, bottom = 16.dp),
         )
 
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {

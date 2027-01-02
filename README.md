@@ -1,32 +1,43 @@
 <div align="center">
   <img src="docs/images/banner.jpg" alt="Flow" width="100%">
-  <br><br>
-  <a href="https://github.com/mora-THEknower/Flow/releases/latest">
-    <img src="https://img.shields.io/github/v/release/mora-THEknower/Flow?style=flat-square&label=release&color=111111" alt="Latest Release">
-  </a>
-  <a href="https://github.com/mora-THEknower/Flow/releases">
-    <img src="https://img.shields.io/github/downloads/mora-THEknower/Flow/total?style=flat-square&label=downloads&color=111111" alt="Total Downloads">
-  </a>
-  <img src="https://img.shields.io/badge/android-8.0%2B%20(API%2026)-111111?style=flat-square" alt="Android 8.0+">
-  <img src="https://img.shields.io/badge/abi-arm64--v8a%20%7C%20x86__64-111111?style=flat-square" alt="Universal ABI">
-  <img src="https://img.shields.io/badge/license-GPL--3.0-111111?style=flat-square" alt="GPL-3.0">
-  <br><br>
-  <a href="https://github.com/mora-THEknower/Flow/releases/latest"><strong>Download APK</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="#screenshots">Screenshots</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#features">Features</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#requirements">Requirements</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#building">Building</a>
-</div>
+
+# Flow
+
+---
+
+**An open-source Android music player with a calm, liquid glass interface and Apple-fluid physics.**
 
 <br>
 
-**Flow** is an open-source Android music player built for smooth playback, tactile glass UI, and zero clutter. Stream from YouTube Music, play local files or network shares, follow word-level synced lyrics, and save tracks offline—all in a single Universal APK with Google Cast and Android Auto ready out of the box.
+<a href="https://github.com/mora-THEknower/Flow/releases/latest">
+  <img src="https://img.shields.io/github/v/release/mora-THEknower/Flow?style=for-the-badge&logo=android&logoColor=white&label=DOWNLOAD&color=3B5BDB" alt="Download Latest Release">
+</a>
+<a href="https://github.com/mora-THEknower/Flow/stargazers">
+  <img src="https://img.shields.io/github/stars/mora-THEknower/Flow?style=for-the-badge&logo=github&logoColor=white&label=STARS&color=212529" alt="GitHub Stars">
+</a>
+<a href="https://github.com/mora-THEknower/Flow/network/members">
+  <img src="https://img.shields.io/github/forks/mora-THEknower/Flow?style=for-the-badge&logo=github&logoColor=white&label=FORKS&color=343A40" alt="GitHub Forks">
+</a>
+<a href="https://github.com/mora-THEknower/Flow/releases">
+  <img src="https://img.shields.io/github/downloads/mora-THEknower/Flow/total?style=for-the-badge&logo=github&logoColor=white&label=TOTAL%20DOWNLOADS&color=40C057" alt="Total Downloads">
+</a>
 
-No ads. No donation popups. No Discord or Last.fm background services.
+<br><br>
+
+<a href="#building">Contributing</a> &middot; <a href="https://github.com/mora-THEknower/Flow/releases">Releases</a> &middot; <a href="https://github.com/mora-THEknower/Flow/issues">Issues</a>
+
+<br>
+
+<a href="LICENSE">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-E8590C?style=flat-square" alt="License GPL-3.0">
+</a>
+<img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+">
+<img src="https://img.shields.io/badge/ABI-arm64--v8a-1F2937?style=flat-square" alt="arm64-v8a">
+<img src="https://img.shields.io/badge/Kotlin%20%2B%20Rust-Native-7F52FF?style=flat-square" alt="Kotlin and Rust">
+
+</div>
+
+<br>
 
 ## Screenshots
 
@@ -47,33 +58,28 @@ No ads. No donation popups. No Discord or Last.fm background services.
 
 | | |
 | --- | --- |
-| **Glass UI & Motion** | Frosted, refractive surfaces across the player, mini bar, navigation capsule, and menus with sliders for blur, opacity, vibrancy, lens height, and adaptive contrast. |
-| **Word-Level Lyrics** | Multi-provider synced lyrics with per-syllable highlighting, duet alignment, romanization, and translation. |
-| **Playback & Audio** | Crossfade, Automix, equalizer, tempo/pitch controls, wavy seekbar, and on-device ONNX audio analysis (`Beat This` & `Open-Unmix`). |
-| **Offline & Local** | Download songs and playlists for offline playback, scan local folders, and play FLAC/ALAC via FFmpeg fallback. |
-| **Canvas & Video** | Looping animated artwork canvases and in-player video mode. |
-| **Cast & Auto** | Google Cast, Android Auto, Picture-in-Picture, lock-screen controls, and home-screen widgets. |
-| **Imports & Shares** | Import playlists from Spotify and Apple Music, stream from SMB/WebDAV servers, and sync sessions with Listen Together. |
-| **JSON Backup** | Export and import playlists and liked songs as clean, readable JSON files. |
-| **Adaptive Icon & Fast Launch** | Monochrome themed icon support for Android 13+ wallpapers and instant cold start with no intro delay. |
-| **Verified Updates** | Built-in GitHub Releases updater with SHA-256 and signing-certificate checks before install. |
+| **Liquid Glass & Apple Motion** | Frosted refractive glass across the player, mini bar, navigation pill, and sheets with WWDC18/WWDC23 perceptual springs, momentum projection, rubber-banding, and 1:1 Predictive Back gestures. |
+| **Zero-Copy Rust Lyrics Engine** | Word-by-word synced lyrics across 4 styles (`Apple Music`, `Spicy`, `Karaoke`, `Karaoke Apple`) powered by shared-memory `DirectByteBuffer` Rust (`libflow_lyrics.so`), supporting RTL Arabic, LTR English, duet alignment, romanization, and translation. |
+| **Playback & Audio** | Crossfade, Automix, equalizer, tempo/pitch controls, wavy seekbar, and on-demand **Lyra AI Packs** (Stem Separation, Beat Tracker, Japanese Kuromoji dictionary). |
+| **Private Offline Downloads** | Songs stay strictly inside Flow's private app cache by default (optional public export toggle OFF), plus local folder scanning and FLAC/ALAC playback. |
+| **Canvas, Cast & Auto** | Animated canvases, in-player video mode, Google Cast, Android Auto, Picture-in-Picture, lock-screen controls, and widgets. |
+| **Adaptive Icons & Fast Launch** | 13 custom gradient adaptive icons with Android 13+ themed support, R8 Full Mode, compact ART startup/baseline profiles, and instant cold start. |
+| **Verified In-App OTA** | Built-in GitHub Releases updater with SHA-256 and signing-certificate verification before install. |
 
 ## Requirements
 
 | | |
 | --- | --- |
 | Minimum Android | 8.0 Oreo (API 26) |
-| Target SDK | 36 |
-| Architectures | `arm64-v8a`, `x86_64` (single Universal APK) |
+| Compile / Target SDK | 37 / 36 |
+| Architecture | `arm64-v8a` |
 | Variant | GMS (Google Cast & Android Auto included) |
 | Package ID | `neo.omar.flow` |
-| APK size | ~125 MB (bundled ONNX models + both ABIs) |
-
-If the in-app updater prompts on Android 14–16, allow **Install unknown apps** once and updates install directly.
+| APK Size | ~49.4 MB (on-demand AI packs) |
 
 ## Building
 
-Requires JDK 21, Android SDK 37.2, NDK `28.2.13676358`, and CMake `3.22.1`.
+Requires JDK 21, Android SDK 37, NDK `28.2.13676358`, and Rust (`cargo-ndk`).
 
 ```bash
 git clone https://github.com/mora-THEknower/Flow.git
@@ -81,12 +87,10 @@ cd Flow
 ./gradlew :app:assembleUniversalGmsRelease
 ```
 
-The APK lands in `app/build/outputs/apk/universalGms/release/`.
+The release APK lands in `app/build/outputs/apk/universalGms/release/`.
 
-To sign your own release, place the keystore at `app/keystore/release.keystore` and set `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in `local.properties` or environment variables.
+## License & Attribution
 
-## Credits & license
+Maintained by **Omar Khaled**. Licensed under **[GPL-3.0](LICENSE)**.
 
-Maintained by **Omar Khaled**. Licensed under [GPL-3.0](LICENSE).
-
-Based on [Convx](https://github.com/cosmictaserdev-creator/Convx) and the open-source libraries it builds on.
+Based on [Convx](https://github.com/cosmictaserdev-creator/Convx) and the open-source projects it builds upon.

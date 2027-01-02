@@ -458,12 +458,6 @@ fun AppearanceSettings(
                     onClick = { navController.navigate("settings/appearance/playericons") }
                 ),
                 IosSettingsItem(
-                    icon = painterResource(R.drawable.gradient),
-                    title = { Text(stringResource(R.string.player_theme)) },
-                    description = { Text(stringResource(R.string.player_theme_desc)) },
-                    onClick = { navController.navigate("settings/appearance/playertheme") }
-                ),
-                IosSettingsItem(
                     icon = painterResource(R.drawable.crop),
                     title = { Text(stringResource(R.string.crop_album_art)) },
                     description = { Text(stringResource(R.string.crop_album_art_desc)) },

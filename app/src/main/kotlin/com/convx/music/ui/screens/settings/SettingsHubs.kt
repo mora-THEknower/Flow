@@ -286,10 +286,7 @@ fun SettingsSheetHost(navController: NavController) {
     val close = { SettingsSheets.open = null }
     when (SettingsSheets.open) {
         SettingsAction.PlayerDesign -> IosPageSheet("Player design", close) {
-            PlayerDesignSheetContent(onMoreOptions = {
-                close()
-                navController.navigate("settings/appearance/playertheme")
-            })
+            PlayerDesignSheetContent(onMoreOptions = close)
         }
         SettingsAction.LyricsStyle -> IosPageSheet("Lyrics style", close) { LyricsAnimationSheetContent() }
         SettingsAction.AppleMusicImport -> AppleMusicImportDialogHost(

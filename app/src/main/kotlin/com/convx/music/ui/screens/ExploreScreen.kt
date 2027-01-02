@@ -5,6 +5,8 @@
 
 package com.convx.music.ui.screens
 
+import com.convx.music.ui.utils.appleHorizontalReveal
+import com.convx.music.ui.utils.appleScrollReveal
 import com.convx.music.ui.utils.appleUnlockEntrance
 import com.convx.music.ui.utils.plusStart
 import com.convx.music.ui.utils.bleedStart
@@ -280,13 +282,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.exploreShelf(
 ) {
     if (items.isEmpty()) return
     item(key = "${key}_title", contentType = "shelf_title") {
-        ShelfTitle(title, Modifier.appleUnlockEntrance(cascadeIndex))
+        ShelfTitle(title, Modifier.appleScrollReveal())
     }
     item(key = "${key}_row", contentType = "shelf") {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp).plusStart(sideInset),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.bleedStart(sideInset).appleUnlockEntrance(cascadeIndex),
+            modifier = Modifier.bleedStart(sideInset).appleHorizontalReveal(),
         ) {
             items(items, key = { "${key}_" + it.id }, contentType = { "shelf_card" }) { card(it) }
         }

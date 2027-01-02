@@ -200,11 +200,30 @@ fun Modifier.appleUnlockEntrance(
 fun Modifier.appleScrollReveal(
     initialScale: Float = 0.94f,
     offsetDp: Float = 16f,
-    durationSec: Float = 0.40f,
+    durationSec: Float = 0.36f,
     bounce: Float = 0.12f,
 ): Modifier = this then RevealElement(
     initialScale = initialScale,
     offsetDp = offsetDp,
+    horizontal = false,
+    durationSec = durationSec,
+    bounce = bounce,
+    delayMs = 0L,
+    oneShotKey = null,
+)
+
+/**
+ * Zero-allocation `Modifier.Node` horizontal reveal for cards entering left/right carousels.
+ */
+fun Modifier.appleHorizontalReveal(
+    initialScale: Float = 0.95f,
+    offsetDp: Float = 18f,
+    durationSec: Float = 0.34f,
+    bounce: Float = 0.10f,
+): Modifier = this then RevealElement(
+    initialScale = initialScale,
+    offsetDp = offsetDp,
+    horizontal = true,
     durationSec = durationSec,
     bounce = bounce,
     delayMs = 0L,
@@ -214,6 +233,7 @@ fun Modifier.appleScrollReveal(
 private data class RevealElement(
     val initialScale: Float,
     val offsetDp: Float,
+    val horizontal: Boolean = false,
     val durationSec: Float,
     val bounce: Float,
     val delayMs: Long,
@@ -222,6 +242,7 @@ private data class RevealElement(
     override fun create(): RevealNode = RevealNode(
         initialScale = initialScale,
         offsetDp = offsetDp,
+        horizontal = horizontal,
         durationSec = durationSec,
         bounce = bounce,
         delayMs = delayMs,
@@ -231,6 +252,7 @@ private data class RevealElement(
     override fun update(node: RevealNode) {
         node.initialScale = initialScale
         node.offsetDp = offsetDp
+        node.horizontal = horizontal
         node.durationSec = durationSec
         node.bounce = bounce
         node.delayMs = delayMs
@@ -241,6 +263,7 @@ private data class RevealElement(
         name = "appleReveal"
         properties["initialScale"] = initialScale
         properties["offsetDp"] = offsetDp
+        properties["horizontal"] = horizontal
         properties["durationSec"] = durationSec
         properties["bounce"] = bounce
         properties["delayMs"] = delayMs
@@ -250,6 +273,7 @@ private data class RevealElement(
 private class RevealNode(
     var initialScale: Float,
     var offsetDp: Float,
+    var horizontal: Boolean,
     var durationSec: Float,
     var bounce: Float,
     var delayMs: Long,
@@ -295,12 +319,12 @@ private class RevealNode(
                 placeable.placeRelative(0, 0)
             } else {
                 val s = initialScale + (1f - initialScale) * p
-                val dy = (1f - p) * offsetDp * density
+                val delta = (1f - p) * offsetDp * density
                 val a = (p * 1.4f).coerceIn(0f, 1f)
                 placeable.placeRelativeWithLayer(0, 0) {
                     scaleX = s
                     scaleY = s
-                    translationY = dy
+                    if (horizontal) translationX = delta else translationY = delta
                     alpha = a
                 }
             }

@@ -250,11 +250,7 @@ fun ColumnScope.PlayerDesignSheetContent(onMoreOptions: () -> Unit) {
                             onPick = setBackground,
                         )
                         if (background == PlayerBackgroundStyle.STATIC || background == PlayerBackgroundStyle.CUSTOM_GRADIENT) {
-                            Divider()
-                            LinkRow(
-                                if (background == PlayerBackgroundStyle.STATIC) "Edit color" else "Edit gradient",
-                                onMoreOptions,
-                            )
+                            // Player Theme screen removed; keep sheet compact & clean.
                         }
                     }
                 }
@@ -290,8 +286,7 @@ fun ColumnScope.PlayerDesignSheetContent(onMoreOptions: () -> Unit) {
                     SwitchRow("Show next track", showUpNext, setShowUpNext)
                     Divider()
                     SwitchRow("Volume bar", !hideVolumeBar) { setHideVolumeBar(!it) }
-                    Divider()
-                    LinkRow("More player options", onMoreOptions)
+                    // Removed broken "More player options" link to deprecated Player Theme screen.
                 }
             }
         }

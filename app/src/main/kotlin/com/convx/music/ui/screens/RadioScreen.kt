@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import com.convx.music.ui.utils.appleScrollReveal
 import com.convx.music.ui.utils.appleUnlockEntrance
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
@@ -217,7 +218,7 @@ fun RadioScreen(
                     val radioSongs = songs.orEmpty()
                     items(radioSongs.size, key = { "radio_seed_${radioSongs[it].id}" }) { idx ->
                         val song = radioSongs[idx]
-                        Box(if (idx < 8) Modifier.appleUnlockEntrance(idx) else Modifier) {
+                        Box(Modifier.appleScrollReveal()) {
                             RadioStationCard(
                                 song = song,
                                 onClick = { navController.navigate(song.radioStationRoute()) },
