@@ -799,7 +799,7 @@ private fun NavGraphBuilder.sharedComposable(
                     // Tween (not spring) so Android Predictive Back scrubs smoothly at 1:1 finger progress.
                     slideOutHorizontally(popTween) { it }
                 else ->
-                    fadeOut(Motion.appearExit())
+                    slideOutHorizontally(popTween) { it }
             }
         },
     ) { entry ->

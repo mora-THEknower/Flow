@@ -55,6 +55,7 @@ fun AppNavHost(
 ) {
     val tabMs = AppleFluidMotion.TAB_CROSSFADE_MS
     val pushSpring = AppleFluidMotion.pushSpring()
+    val popTween = AppleFluidMotion.pushPopTween()
     val tabScaleSpring = AppleFluidMotion.tabScaleSpring()
 
     NavHost(
@@ -92,7 +93,7 @@ fun AppNavHost(
                 isMorphRoute(initialState.destination.route) ->
                     EnterTransition.None
                 else ->
-                    slideInHorizontally(pushSpring) { Motion.parallaxOffset(-it) }
+                    slideInHorizontally(popTween) { Motion.parallaxOffset(-it) }
             }
         },
         popExitTransition = {
@@ -102,7 +103,29 @@ fun AppNavHost(
                 isMorphRoute(initialState.destination.route) ->
                     fadeOut(Motion.artwork())
                 else ->
-                    slideOutHorizontally(pushSpring) { it }
+                    slideOutHorizontally(popTween) { it }
+            }
+        },
+        // Override DefaultNavTransitions' scaleOut(0.7f) shrinking card on ALL pages:
+        // edge back gestures now match the back button's 1:1 horizontal parallax slide.
+        predictivePopEnterTransition = { _ ->
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeIn(tween(tabMs, easing = FastOutSlowInEasing))
+                isMorphRoute(initialState.destination.route) ->
+                    EnterTransition.None
+                else ->
+                    slideInHorizontally(popTween) { Motion.parallaxOffset(-it) }
+            }
+        },
+        predictivePopExitTransition = { _ ->
+            when {
+                isPrimaryTab(initialState.destination.route) && isPrimaryTab(targetState.destination.route) ->
+                    fadeOut(tween(tabMs, easing = LinearEasing))
+                isMorphRoute(initialState.destination.route) ->
+                    fadeOut(Motion.artwork())
+                else ->
+                    slideOutHorizontally(popTween) { it }
             }
         },
         modifier = Modifier

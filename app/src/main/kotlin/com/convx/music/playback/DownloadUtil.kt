@@ -309,6 +309,10 @@ class DownloadUtil(
                     SpotifyCanvasLookup.getBySongArtist(appContext, requestedTitle, requestedArtist)?.preferredAnimationUrl
             } ?: return@launch
 
+            // Only pre-cache direct MP4 loops; HLS (.m3u8) manifests should stream fresh online
+            // rather than storing a partial playlist file that breaks online Canvas playback.
+            if (canvasUrl.contains(".m3u8", ignoreCase = true)) return@launch
+
             val dataSpec = DataSpec.Builder()
                 .setUri(canvasUrl.toUri())
                 .setKey("$mediaId#canvas")

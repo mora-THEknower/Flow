@@ -85,6 +85,7 @@ fun CanvasArtworkPlayer(
     }
     val shouldPlay = isPlaying && inForeground
     var currentUrl by remember(initial) { mutableStateOf(initial) }
+    var bypassCache by remember(initial) { mutableStateOf(false) }
     var isVideoReady by remember(initial) { mutableStateOf(false) }
     val currentOnExhausted by rememberUpdatedState(onExhausted)
     val currentOnReady by rememberUpdatedState(onReady)
@@ -126,6 +127,13 @@ fun CanvasArtworkPlayer(
         val listener =
             object : Player.Listener {
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    if (!bypassCache && !mediaId.isNullOrBlank()) {
+                        // Downloaded songs may hold a stale/partial "#canvas" cache entry;
+                        // retry directly online without cache before falling back.
+                        bypassCache = true
+                        isVideoReady = false
+                        return
+                    }
                     val next =
                         when (currentUrl) {
                             primary -> fallback
@@ -133,11 +141,9 @@ fun CanvasArtworkPlayer(
                         }
                     if (!next.isNullOrBlank() && next != currentUrl) {
                         currentUrl = next
+                        bypassCache = false
                         isVideoReady = false
                     } else {
-                        // Both this artwork's own URLs are dead — let the caller
-                        // try a different candidate (a different provider's match)
-                        // instead of just leaving the screen blank.
                         currentOnExhausted()
                     }
                 }
@@ -156,7 +162,7 @@ fun CanvasArtworkPlayer(
         onDispose { exoPlayer.removeListener(listener) }
     }
 
-    LaunchedEffect(currentUrl, exoPlayer) {
+    LaunchedEffect(currentUrl, bypassCache, exoPlayer) {
         val normalized = currentUrl.trim()
         val mimeType = canvasMimeType(normalized, primary, fallback)
 
@@ -165,10 +171,11 @@ fun CanvasArtworkPlayer(
                 .setUri(normalized)
                 .setMimeType(mimeType)
                 .apply {
-                    // Same key DownloadUtil.kt pre-caches this canvas video
-                    // under — without it CacheDataSource has no way to find
-                    // an already-downloaded copy and always hits the network.
-                    if (!mediaId.isNullOrBlank()) setCustomCacheKey("$mediaId#canvas")
+                    // Use URL-stable key only when cache isn't bypassed, and never reuse a
+                    // colliding HLS manifest entry when streaming online for downloaded tracks.
+                    if (!bypassCache && !mediaId.isNullOrBlank() && !normalized.contains(".m3u8", ignoreCase = true)) {
+                        setCustomCacheKey("$mediaId#canvas")
+                    }
                 }
                 .build()
 

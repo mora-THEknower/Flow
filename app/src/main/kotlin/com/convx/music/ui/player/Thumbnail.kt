@@ -770,10 +770,13 @@ private fun ThumbnailItem(
                         
                         val songTitleRaw = item.mediaMetadata.title?.toString() ?: ""
                         val artistNameRaw = item.mediaMetadata.artist?.toString() ?: ""
+                        val normSong = normalizeCanvasSongTitle(songTitleRaw)
+                        val normArtist = normalizeCanvasArtistName(artistNameRaw)
                         
-                        val searchTasks = listOf(
-                            songTitleRaw to artistNameRaw
-                        ).filter { (s, a) -> s.isNotBlank() && a.isNotBlank() }
+                        val searchTasks = listOfNotNull(
+                            (songTitleRaw to artistNameRaw).takeIf { (s, a) -> s.isNotBlank() && a.isNotBlank() },
+                            (normSong to normArtist).takeIf { (s, a) -> s.isNotBlank() && a.isNotBlank() && (s != songTitleRaw || a != artistNameRaw) },
+                        )
 
                         when (canvasSource) {
                             CanvasSource.AUTO -> {
@@ -852,9 +855,9 @@ private fun ThumbnailItem(
                         val requestedAlbum = item.mediaMetadata.albumTitle?.toString() ?: ""
                         val canvasAlbumName = artwork.albumName
 
-                        val albumMatches = if (canvasAlbumName != null && requestedAlbum.isNotBlank()) {
+                        val albumMatches = if (!canvasAlbumName.isNullOrBlank() && requestedAlbum.isNotBlank()) {
                             canvasAlbumName.trim().equals(requestedAlbum.trim(), ignoreCase = true)
-                        } else false
+                        } else true
 
                         val titleMatches = songMatches && albumMatches
 

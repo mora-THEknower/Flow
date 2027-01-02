@@ -369,8 +369,13 @@ class CanvasVideoController internal constructor(
         return MediaItem.Builder()
             .setUri(normalized)
             .setMimeType(canvasMimeType(normalized, primary, fallback))
-            // Same key DownloadUtil pre-caches canvas loops under.
-            .setCustomCacheKey("$mediaId#canvas")
+            // Only reuse pre-cached MP4 entries; HLS (.m3u8) streams always resolve fresh online
+            // so downloaded songs reliably play animated Canvas when connected.
+            .apply {
+                if (!normalized.contains(".m3u8", ignoreCase = true)) {
+                    setCustomCacheKey("$mediaId#canvas")
+                }
+            }
             .build()
     }
 
