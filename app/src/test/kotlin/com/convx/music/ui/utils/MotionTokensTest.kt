@@ -39,14 +39,14 @@ class MotionTokensTest {
     }
 
     @Test
-    fun `swap tokens are snappy with flamingo pop`() {
+    fun `swap tokens are snappy with apple restraint`() {
         val enter = Motion.swapEnter<Float>() as TweenSpec<Float>
         val exit = Motion.swapExit<Float>() as TweenSpec<Float>
-        assertEquals(200, enter.durationMillis)
-        assertEquals(160, exit.durationMillis)
+        assertEquals(180, enter.durationMillis)
+        assertEquals(140, exit.durationMillis)
         assertEquals(Motion.SwapEasing, enter.easing)
         assertEquals(Motion.SwapEasing, exit.easing)
-        assertEquals(0.3f, Motion.SwapInitialScale, 0.001f)
+        assertEquals(0.80f, Motion.SwapInitialScale, 0.001f)
     }
 
     @Test

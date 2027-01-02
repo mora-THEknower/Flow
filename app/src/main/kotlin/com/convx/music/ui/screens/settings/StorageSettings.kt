@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -290,6 +291,68 @@ fun StorageSettings(
                 )
             )
         )
+
+        val migrationState by com.convx.music.migration.Flow7MigrationManager.state.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) {
+            com.convx.music.migration.Flow7MigrationManager.detectLegacyDownloads(context)
+        }
+        var confirmDeleteLegacy by remember { mutableStateOf(false) }
+        if (confirmDeleteLegacy) {
+            ActionPromptDialog(
+                title = "Remove Flow 7 backup?",
+                onDismiss = { confirmDeleteLegacy = false },
+                onConfirm = {
+                    coroutineScope.launch {
+                        com.convx.music.migration.Flow7MigrationManager.deleteLegacyBackup(context)
+                    }
+                    confirmDeleteLegacy = false
+                },
+                onCancel = { confirmDeleteLegacy = false },
+                content = { Text("Only remove after confirming all imported songs play offline.") },
+            )
+        }
+        val legacy = migrationState
+        if (legacy !is com.convx.music.migration.Flow7MigrationManager.MigrationState.Idle) {
+            val subtitleText = when (legacy) {
+                is com.convx.music.migration.Flow7MigrationManager.MigrationState.Available ->
+                    "${legacy.summary.youtubeFiles} songs · ${legacy.summary.coversCount} covers · ${legacy.summary.lyricsCount} lyrics" +
+                        if (legacy.summary.spotifyOnlyEntries > 0) " (${legacy.summary.spotifyOnlyEntries} Spotify metadata)" else ""
+                is com.convx.music.migration.Flow7MigrationManager.MigrationState.Running ->
+                    "Importing ${legacy.done}/${legacy.total}: ${legacy.currentTitle}"
+                is com.convx.music.migration.Flow7MigrationManager.MigrationState.Complete ->
+                    "Imported ${legacy.migratedSongs} songs, ${legacy.migratedCovers} covers, ${legacy.migratedLyrics} lyrics" +
+                        if (legacy.spotifyMetadataOnly > 0) " (${legacy.spotifyMetadataOnly} Spotify entries need re-download)" else ""
+                is com.convx.music.migration.Flow7MigrationManager.MigrationState.Error -> legacy.message
+                com.convx.music.migration.Flow7MigrationManager.MigrationState.Idle -> ""
+            }
+            IosSettingsGroup(
+                title = "Flow 7 Migration",
+                items = listOfNotNull(
+                    IosSettingsItem(
+                        icon = painterResource(R.drawable.offline),
+                        title = { Text("Import Flow 7 Downloads") },
+                        description = { Text(subtitleText) },
+                        onClick = {
+                            if (legacy is com.convx.music.migration.Flow7MigrationManager.MigrationState.Available ||
+                                legacy is com.convx.music.migration.Flow7MigrationManager.MigrationState.Error
+                            ) {
+                                coroutineScope.launch {
+                                    com.convx.music.migration.Flow7MigrationManager.migrateAll(context, database, downloadCache)
+                                }
+                            }
+                        },
+                    ),
+                    if (legacy is com.convx.music.migration.Flow7MigrationManager.MigrationState.Complete) {
+                        IosSettingsItem(
+                            icon = painterResource(R.drawable.delete),
+                            title = { Text("Clean up old Flow 7 backup") },
+                            description = { Text("Frees space after verifying imported songs.") },
+                            onClick = { confirmDeleteLegacy = true },
+                        )
+                    } else null,
+                ),
+            )
+        }
 
         IosSettingsGroup(
             title = stringResource(R.string.song_cache),

@@ -27,6 +27,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.sqrt
 
 /**
  * WWDC23 (Session 10158) perceptual spring mapping:
@@ -51,25 +54,79 @@ object AppleFluidMotion {
     @Volatile
     var isFastFling: Boolean = false
 
+    /** Exact WWDC23 conversion from perceptual `(durationSec, bounce)` to `(dampingRatio, stiffness)`. */
+    fun durationBounceToSpring(durationSec: Float, bounce: Float = 0f): Pair<Float, Float> {
+        val d = if (durationSec.isFinite()) durationSec.coerceIn(0.05f, 4.0f) else 0.4f
+        val b = if (bounce.isFinite()) bounce.coerceIn(-0.95f, 0.95f) else 0f
+        val omega = (2.0 * PI / d).toFloat()
+        val stiffness = omega * omega
+        val dampingRatio = if (b >= 0f) {
+            (1f - b).coerceIn(0.05f, 1.0f)
+        } else {
+            (1f / (1f + b)).coerceIn(1.0f, 10.0f)
+        }
+        return dampingRatio to stiffness
+    }
+
+    /** Exact WWDC18 UIScrollView exponential deceleration projection `-v / (1000 * ln(d))`. */
+    fun projectDeceleration(velocityPxPerSec: Float, decelerationRate: Float = 0.998f): Float {
+        if (!velocityPxPerSec.isFinite()) return 0f
+        val rate = if (decelerationRate.isFinite()) decelerationRate.coerceIn(0.80f, 0.9995f).toDouble() else 0.998
+        return (-(velocityPxPerSec.toDouble()) / (1000.0 * ln(rate))).toFloat()
+    }
+
+    /** Exact WWDC18 progressive edge rubber-banding formula `(o * dim * c) / (dim + c * |o|)`. */
+    fun rubberband(overshootPx: Float, dimensionPx: Float, constant: Float = 0.55f): Float {
+        if (!overshootPx.isFinite() || !dimensionPx.isFinite() || dimensionPx <= 0f) return 0f
+        val sign = if (overshootPx < 0f) -1f else 1f
+        val absOver = abs(overshootPx)
+        return sign * (absOver * dimensionPx * constant) / (dimensionPx + constant * absOver)
+    }
+
+    /** Official SwiftUI `Spring.settlingDuration` in seconds for unit-mass `(dampingRatio, stiffness)`. */
+    fun settlingDurationSec(dampingRatio: Float, stiffness: Float, epsilon: Float = 0.001f): Float {
+        val zeta = if (dampingRatio.isFinite()) dampingRatio.coerceIn(0.05f, 10f).toDouble() else 1.0
+        val k = if (stiffness.isFinite()) stiffness.coerceAtLeast(1f).toDouble() else 300.0
+        val eps = if (epsilon.isFinite()) epsilon.coerceIn(1e-5f, 0.1f).toDouble() else 0.001
+        val w0 = sqrt(k)
+        val negLnEps = -ln(eps)
+        val t = if (zeta <= 1.0) {
+            negLnEps / (zeta * w0)
+        } else {
+            negLnEps / (w0 * (zeta - sqrt(zeta * zeta - 1.0)))
+        }
+        return t.toFloat()
+    }
+
     /** Maps Apple's perceptual (durationSec, bounce) pair to a Compose [SpringSpec]. */
     fun <T> perceptualSpring(
         durationSec: Float,
         bounce: Float = 0f,
         visibilityThreshold: T? = null,
     ): SpringSpec<T> {
-        val omega = (2.0 * PI / durationSec.coerceAtLeast(0.05f)).toFloat()
-        val stiffness = omega * omega
-        val dampingRatio = if (bounce >= 0f) {
-            (1f - bounce).coerceIn(0.1f, 1.0f)
-        } else {
-            (1f / (1f + bounce.coerceAtLeast(-0.9f))).coerceIn(1.0f, 10f)
-        }
+        val (dampingRatio, stiffness) = durationBounceToSpring(durationSec, bounce)
         return spring(
             dampingRatio = dampingRatio,
             stiffness = stiffness,
             visibilityThreshold = visibilityThreshold,
         )
     }
+
+    /** Zero-bounce critically damped spring for button/tap-triggered closes and opens. */
+    fun <T> tapCloseSpring(durationSec: Float = 0.30f): SpringSpec<T> =
+        perceptualSpring(durationSec = durationSec, bounce = 0f)
+
+    /** Subtle underdamped spring reserved for velocity-carrying momentum flick releases. */
+    fun <T> flickReleaseSpring(durationSec: Float = 0.34f, bounce: Float = 0.14f): SpringSpec<T> =
+        perceptualSpring(durationSec = durationSec, bounce = bounce)
+
+    /** Sheet spring tuned for full-width edge-attached player and modal sheets. */
+    fun <T> sheetSpring(durationSec: Float = 0.34f, bounce: Float = 0.06f): SpringSpec<T> =
+        perceptualSpring(durationSec = durationSec, bounce = bounce)
+
+    /** Crisp detent snap spring for segmented controls, pills, and tab pucks. */
+    fun <T> detentSnapSpring(durationSec: Float = 0.26f): SpringSpec<T> =
+        perceptualSpring(durationSec = durationSec, bounce = 0.08f)
 
     /** Critically damped UINavigationController push/pop spring (zero overshoot). */
     fun pushSpring(): SpringSpec<IntOffset> = perceptualSpring(

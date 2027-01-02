@@ -59,10 +59,13 @@ fun IosPageSheet(
     val colors = IosTheme.colors
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(1f) }
-    LaunchedEffect(Unit) { offset.animateTo(0f, spring(dampingRatio = 1f, stiffness = 380f)) }
+    val backProgress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        offset.animateTo(0f, com.convx.music.ui.utils.AppleFluidMotion.sheetSpring(durationSec = 0.34f, bounce = 0f))
+    }
     fun close() {
         scope.launch {
-            offset.animateTo(1f, tween(220))
+            offset.animateTo(1f, com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.24f))
             onDismiss()
         }
     }
@@ -71,20 +74,36 @@ fun IosPageSheet(
         onDismissRequest = ::close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        BackHandler(onBack = ::close)
+        androidx.activity.compose.PredictiveBackHandler { events ->
+            try {
+                events.collect { event ->
+                    backProgress.snapTo(event.progress)
+                }
+                close()
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                backProgress.animateTo(0f, com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.22f))
+                throw e
+            }
+        }
         val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val sheetColor = if (colors.isDark) colors.secondarySystemBackground else colors.systemGroupedBackground
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.4f * (1f - offset.value))),
+                .background(Color.Black.copy(alpha = 0.4f * (1f - offset.value) * (1f - backProgress.value * 0.6f))),
         ) {
             val travel = with(LocalDensity.current) { maxHeight.toPx() }
             Column(
                 Modifier
                     .padding(top = statusTop + 10.dp)
                     .fillMaxSize()
-                    .graphicsLayer { translationY = offset.value * travel }
+                    .graphicsLayer {
+                        val bp = backProgress.value
+                        translationY = offset.value * travel + bp * travel * 0.24f
+                        val s = 1f - bp * 0.04f
+                        scaleX = s
+                        scaleY = s
+                    }
                     .clip(ContinuousRoundedRectangle(topStart = 38.dp, topEnd = 38.dp, bottomEnd = 0.dp, bottomStart = 0.dp))
                     .background(sheetColor),
             ) {

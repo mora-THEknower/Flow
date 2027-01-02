@@ -143,7 +143,19 @@ fun OverlayMenu(
                     onClick = ::dismiss,
                 ),
         ) {
-            if (state.isVisible) BackHandler(onBack = ::dismiss)
+            if (state.isVisible) {
+                androidx.activity.compose.PredictiveBackHandler { events ->
+                    try {
+                        events.collect { event ->
+                            alpha.snapTo((1f - event.progress).coerceIn(0f, 1f))
+                        }
+                        dismiss()
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        alpha.animateTo(1f, com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.20f))
+                        throw e
+                    }
+                }
+            }
 
             val screenW = with(density) { maxWidth.toPx() }
             val screenH = with(density) { maxHeight.toPx() }

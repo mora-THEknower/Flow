@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
@@ -116,14 +118,36 @@ fun BottomSheetPage(
         else scope.launch { sheetState.hide() }
     }
 
+    val backProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(state.isVisible) { if (!state.isVisible) backProgress.snapTo(0f) }
+
     AnimatedVisibility(
         visible = state.isVisible,
         enter = fadeIn(tween(CupertinoSheetEnterMillis, easing = CupertinoSheetEasing)),
-        exit = fadeOut(tween(CupertinoSheetExitMillis, easing = EaseIn)),
+        exit = fadeOut(tween(CupertinoSheetExitMillis, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
         modifier = modifier,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            BackHandler(onBack = ::dismiss)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val bp = backProgress.value
+                    translationY = bp * size.height * 0.14f
+                    val s = 1f - bp * 0.03f
+                    scaleX = s
+                    scaleY = s
+                    alpha = 1f - bp * 0.25f
+                },
+        ) {
+            androidx.activity.compose.PredictiveBackHandler { events ->
+                try {
+                    events.collect { event -> backProgress.snapTo(event.progress) }
+                    dismiss()
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    backProgress.animateTo(0f, com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.22f))
+                    throw e
+                }
+            }
 
             if (state.isFloating) {
                 val capturedBackdrop = if (liquidGlassPlayerMode) liveBackdrop else null

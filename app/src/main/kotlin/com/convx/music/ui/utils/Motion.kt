@@ -91,21 +91,19 @@ object Motion {
      * [appear], but for the leaving half of a transition that predictive back can
      * gesture-scrub.
      */
-    const val AppearExitMillis = 400
+    const val AppearExitMillis = 240
 
-    fun <T> appearExit(): FiniteAnimationSpec<T> = tween(AppearExitMillis, easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f))
+    fun <T> appearExit(): FiniteAnimationSpec<T> = tween(AppearExitMillis, easing = FastOutSlowInEasing)
 
     /**
      * Icon swap in place: play <-> pause. Single source of truth for every
-     * small symbolic swap so all of them share one clock. Kept deliberately
-     * snappy (200 in / 160 out) with a 0.3 scale pop: at 0.85 the scale delta
-     * is indistinguishable from a cut and the swap reads as a different button
-     * appearing rather than this one changing its mind.
+     * small symbolic swap so all of them share one clock. Tuned per Apple restraint:
+     * never scale from near-zero (0.80 keeps symbols physically anchored).
      */
-    const val SwapEnterMillis = 200
-    const val SwapExitMillis = 160
+    const val SwapEnterMillis = 180
+    const val SwapExitMillis = 140
     val SwapEasing: Easing = FastOutSlowInEasing
-    const val SwapInitialScale = 0.3f
+    const val SwapInitialScale = 0.80f
 
     fun <T> swapEnter(): FiniteAnimationSpec<T> = tween(SwapEnterMillis, easing = SwapEasing)
 

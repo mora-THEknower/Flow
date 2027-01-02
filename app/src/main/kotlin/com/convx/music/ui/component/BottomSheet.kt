@@ -431,12 +431,15 @@ class BottomSheetState(
         }
     }
 
-    /** Critically damped normally; a touch underdamped when a landing handler wants the
-     *  arrival speed (only reachable because the collapsed bound stops the overshoot). */
-    private fun collapseSpring() = spring<Dp>(
-        dampingRatio = if (onCollapseLanded != null) COLLAPSE_LANDING_DAMPING else Spring.DampingRatioNoBouncy,
-        stiffness = PlayerSheetStiffness,
-    )
+    /** Zero-bounce critically damped spring for tap closes; gentle velocity-carrying bounce for flicks. */
+    private fun collapseSpring(fromFlick: Boolean = false) =
+        if (fromFlick) {
+            com.convx.music.ui.utils.AppleFluidMotion.flickReleaseSpring<Dp>(durationSec = 0.34f, bounce = 0.14f)
+        } else if (onCollapseLanded != null) {
+            spring<Dp>(dampingRatio = COLLAPSE_LANDING_DAMPING, stiffness = PlayerSheetStiffness)
+        } else {
+            com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring<Dp>(durationSec = 0.30f)
+        }
 
     fun expand(animationSpec: AnimationSpec<Dp>, initialVelocity: Dp = 0.dp) {
         onAnchorChanged(expandedAnchor)
@@ -448,34 +451,30 @@ class BottomSheetState(
 
     /** Settles toward the nearest anchor using the release velocity. */
     private fun collapse(velocityPxPerSec: Float = 0f) {
-        collapse(collapseSpring(), initialVelocity = with(density) { velocityPxPerSec.toDp() })
+        val fromFlick = kotlin.math.abs(velocityPxPerSec) > 250f
+        collapse(collapseSpring(fromFlick), initialVelocity = with(density) { velocityPxPerSec.toDp() })
     }
 
     private fun expand(velocityPxPerSec: Float = 0f) {
-        expand(
-            spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = PlayerSheetStiffness,
-            ),
-            initialVelocity = with(density) { velocityPxPerSec.toDp() },
-        )
+        val fromFlick = kotlin.math.abs(velocityPxPerSec) > 250f
+        val spec = if (fromFlick) {
+            com.convx.music.ui.utils.AppleFluidMotion.flickReleaseSpring<Dp>(durationSec = 0.34f, bounce = 0.10f)
+        } else {
+            com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring<Dp>(durationSec = 0.32f)
+        }
+        expand(spec, initialVelocity = with(density) { velocityPxPerSec.toDp() })
     }
 
     fun collapseSoft() {
-        // Use the same spring for tap and drag transitions.
+        // Zero-bounce critically damped close when triggered by tap/button.
         endDragState()
-        collapse(collapseSpring())
+        collapse(com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.30f))
     }
 
     fun expandSoft() {
-        // Match the opening spring to [collapseSoft].
+        // Zero-bounce critically damped open when triggered by tap/button.
         endDragState()
-        expand(
-            spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = PlayerSheetStiffness,
-            ),
-        )
+        expand(com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.32f))
     }
 
     fun dismiss() {
@@ -524,16 +523,15 @@ class BottomSheetState(
                 collapse(velocity)
             }
         } else {
-            // Slow release: snap nearest the *projected* endpoint, not the release
-            // point, so a gentle toss toward an anchor still lands there. Work in px
-            // since velocity is px/s; value/anchors are Dp.
+            // Use exact WWDC18 exponential deceleration projection to predict landing anchor.
             val currentPx = with(density) { value.toPx() }
+            val projectedPx = currentPx + com.convx.music.ui.utils.AppleFluidMotion.projectDeceleration(velocity, 0.998f)
             val snapsPx = buildList {
                 if (onDismiss != null) add(with(density) { dismissedBound.toPx() })
                 add(with(density) { collapsedBound.toPx() })
                 add(with(density) { expandedBound.toPx() })
             }
-            val pickedPx = nearestProjectedSnap(currentPx, velocity, snapsPx)
+            val pickedPx = snapsPx.minByOrNull { kotlin.math.abs(it - projectedPx) }
             val collapsedPx = with(density) { collapsedBound.toPx() }
             val expandedPx = with(density) { expandedBound.toPx() }
             when {
@@ -541,8 +539,8 @@ class BottomSheetState(
                     dismiss()
                     onDismiss.invoke()
                 }
-                pickedPx != null && pickedPx >= expandedPx -> expand()
-                else -> collapse()
+                pickedPx != null && pickedPx >= expandedPx -> expand(velocity)
+                else -> collapse(velocity)
             }
         }
     }

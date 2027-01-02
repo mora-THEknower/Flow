@@ -35,6 +35,29 @@ class AppleFluidMotionTest {
     }
 
     @Test
+    fun `projectDeceleration matches exact WWDC18 continuous integral`() {
+        val proj = AppleFluidMotion.projectDeceleration(1000f, 0.998f)
+        assertEquals(499.50f, proj, 0.5f)
+        assertEquals(0f, AppleFluidMotion.projectDeceleration(Float.NaN), 0.001f)
+    }
+
+    @Test
+    fun `rubberband produces progressive sub-linear resistance`() {
+        val small = AppleFluidMotion.rubberband(50f, 1000f, 0.55f)
+        val large = AppleFluidMotion.rubberband(500f, 1000f, 0.55f)
+        assert(small > 0f && small < 50f)
+        assert(large > small && large < 250f)
+        assertEquals(-small, AppleFluidMotion.rubberband(-50f, 1000f, 0.55f), 0.001f)
+    }
+
+    @Test
+    fun `settlingDurationSec scales with duration and stays finite`() {
+        val fast = AppleFluidMotion.settlingDurationSec(1.0f, 385f)
+        val slow = AppleFluidMotion.settlingDurationSec(1.0f, 100f)
+        assert(slow > fast && fast > 0.2f && slow < 1.5f)
+    }
+
+    @Test
     fun `stagger delay caps cleanly at index 5`() {
         assertEquals(0L, AppleFluidMotion.staggerDelayMs(-3))
         assertEquals(0L, AppleFluidMotion.staggerDelayMs(0))

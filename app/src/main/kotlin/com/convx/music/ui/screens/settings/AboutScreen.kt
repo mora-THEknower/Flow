@@ -141,7 +141,7 @@ fun AboutScreen(
                 )
 
                 Text(
-                    text = "Flow 8.0.0 beta 3",
+                    text = "Flow ${BuildConfig.VERSION_NAME}",
                     style = AppTheme.typography.titleMedium,
                     color = AppTheme.colorScheme.primary
                 )

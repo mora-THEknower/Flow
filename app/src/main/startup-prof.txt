@@ -1,5 +1,5 @@
-# Flow 8.0 R8 DEX Startup Profile (Cold Launch + First Home Frame)
-# Tightly scoped so R8 packs critical launch code into primary classes.dex.
+# Flow 8.1.0 Compact Startup Profile (R8 DEX Startup Layout)
+# Strictly scoped to cold launch + first Home frame + shell nav so primary classes.dex stays tight.
 
 Landroidx/startup/InitializationProvider;
 Landroidx/startup/AppInitializer;
@@ -14,12 +14,15 @@ HSPLcom/convx/music/MainActivity;->onStart()V
 HSPLcom/convx/music/ui/utils/DisplayFramePacing;->applyHighestRefreshRate(Landroid/app/Activity;)V
 HSPLcom/convx/music/AppRootContentKt;->**(**)**
 HSPLcom/convx/music/AppNavHostKt;->**(**)**
+HSPLcom/convx/music/ui/screens/NavigationBuilderKt;->**(**)**
 HSPLcom/convx/music/ui/screens/HomeScreenKt;->**(**)**
 HSPLcom/convx/music/ui/screens/HomeFigmaContentKt;->**(**)**
 HSPLcom/convx/music/ui/component/FloatingNavBarKt;->**(**)**
 HSPLcom/convx/music/ui/component/ItemsKt;->**(**)**
+HSPLcom/convx/music/ui/component/ItemThumbnailsKt;->**(**)**
 HSPLcom/convx/music/ui/utils/AppleFluidMotion;->**(**)**
 HSPLcom/convx/music/ui/utils/RevealNode;->**(**)**
+HSPLcom/convx/music/ui/utils/Motion;->**(**)**
 HSPLcom/convx/music/ui/component/backdrop/backdrops/NavTransitionFreeze;->**(**)**
 
 Lcom/convx/music/App;
@@ -36,3 +39,7 @@ Lcom/convx/music/ui/component/FloatingNavBarKt;
 Lcom/convx/music/ui/component/ItemsKt;
 Lcom/convx/music/db/MusicDatabase;
 Lcom/convx/music/playback/PlaybackServiceConnector;
+Landroidx/compose/runtime/ComposerImpl;
+Landroidx/compose/runtime/SlotTable;
+Landroidx/compose/ui/node/LayoutNode;
+Landroidx/compose/ui/platform/AndroidComposeView;

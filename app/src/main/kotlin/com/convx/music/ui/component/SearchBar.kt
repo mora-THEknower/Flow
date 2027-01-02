@@ -142,8 +142,16 @@ fun TopSearch(
                  }
             }
             
-            BackHandler(enabled = active) {
-                onActiveChange(false)
+            val backProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+            androidx.compose.runtime.LaunchedEffect(active) { if (!active) backProgress.snapTo(0f) }
+            androidx.activity.compose.PredictiveBackHandler(enabled = active) { events ->
+                try {
+                    events.collect { event -> backProgress.snapTo(event.progress) }
+                    onActiveChange(false)
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    backProgress.animateTo(0f, com.convx.music.ui.utils.AppleFluidMotion.tapCloseSpring(durationSec = 0.20f))
+                    throw e
+                }
             }
         }
     }

@@ -1,5 +1,5 @@
-# Flow 8.0 Focused Baseline Profile (Cold Start + Home + Tabs + Player + Lyrics)
-# Replaces blanket wildcard rule so ART keeps hot/cold separation sharp and fast.
+# Flow 8.1.0 Compact Baseline Profile (Cold Start + Home + Settings + Player + Lyrics + Gestures)
+# Zero broad wildcards -> fast ART AOT compilation & minimal APK profile overhead.
 
 # Startup & AndroidX initializers
 Landroidx/startup/InitializationProvider;
@@ -8,7 +8,7 @@ Landroidx/profileinstaller/ProfileInstallerInitializer;
 Landroidx/profileinstaller/ProfileInstaller;
 Landroidx/lifecycle/ProcessLifecycleInitializer;
 
-# App lifecycle & shell
+# App lifecycle & navigation shell
 HSPLcom/convx/music/App;-><init>()V
 HSPLcom/convx/music/App;->onCreate()V
 HSPLcom/convx/music/WelcomeActivity;->onCreate(Landroid/os/Bundle;)V
@@ -16,66 +16,69 @@ HSPLcom/convx/music/MainActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/convx/music/MainActivity;->onStart()V
 HSPLcom/convx/music/AppRootContentKt;->**(**)**
 HSPLcom/convx/music/AppNavHostKt;->**(**)**
+HSPLcom/convx/music/ui/screens/NavigationBuilderKt;->**(**)**
 Lcom/convx/music/App;
-Lcom/convx/music/WelcomeActivity;
 Lcom/convx/music/MainActivity;
 Lcom/convx/music/AppRootContentKt;
 Lcom/convx/music/AppNavHostKt;
 
-# Motion, frame pacing & glass backdrop hot path
+# Apple physics, predictive back, frame pacing & glass chrome
 HSPLcom/convx/music/ui/utils/DisplayFramePacing;->applyHighestRefreshRate(Landroid/app/Activity;)V
 HSPLcom/convx/music/ui/utils/AppleFluidMotion;->**(**)**
 HSPLcom/convx/music/ui/utils/RevealNode;->**(**)**
 HSPLcom/convx/music/ui/utils/Motion;->**(**)**
+HSPLcom/convx/music/ui/component/BottomSheetKt;->**(**)**
+HSPLcom/convx/music/ui/component/ScreenChromeKt;->**(**)**
 HSPLcom/convx/music/ui/component/backdrop/backdrops/NavTransitionFreeze;->**(**)**
 HSPLcom/convx/music/ui/component/backdrop/backdrops/LayerBackdropModifierKt;->**(**)**
 Lcom/convx/music/ui/utils/DisplayFramePacing;
 Lcom/convx/music/ui/utils/AppleFluidMotion;
 Lcom/convx/music/ui/utils/RevealNode;
-Lcom/convx/music/ui/utils/RevealElement;
 Lcom/convx/music/ui/component/FloatingNavBarKt;
 Lcom/convx/music/ui/component/ScreenChromeKt;
 Lcom/convx/music/ui/component/TopFadeBlurKt;
 Lcom/convx/music/ui/component/IosSettingsGroupKt;
+Lcom/convx/music/ui/component/IosPageSheetKt;
+Lcom/convx/music/ui/component/BottomSheetMenuKt;
+Lcom/convx/music/ui/component/OverlayMenuKt;
+Landroidx/activity/compose/PredictiveBackHandlerKt;
 
-# Core tabs & scrolling cards
+# Primary tabs, Settings & cards
 HSPLcom/convx/music/ui/screens/HomeScreenKt;->**(**)**
 HSPLcom/convx/music/ui/screens/HomeFigmaContentKt;->**(**)**
 HSPLcom/convx/music/ui/screens/ExploreScreenKt;->**(**)**
 HSPLcom/convx/music/ui/screens/RadioScreenKt;->**(**)**
 HSPLcom/convx/music/ui/screens/library/apple/AppleLibraryScreenKt;->**(**)**
+HSPLcom/convx/music/ui/screens/settings/SettingsScreenKt;->**(**)**
+HSPLcom/convx/music/ui/screens/settings/LyraAiSettingsScreenKt;->**(**)**
 HSPLcom/convx/music/ui/component/ItemsKt;->**(**)**
+HSPLcom/convx/music/ui/component/ItemThumbnailsKt;->**(**)**
 HSPLcom/convx/music/ui/component/NavigationTitleKt;->**(**)**
 Lcom/convx/music/ui/screens/HomeScreenKt;
 Lcom/convx/music/ui/screens/HomeFigmaContentKt;
-Lcom/convx/music/ui/screens/ExploreScreenKt;
-Lcom/convx/music/ui/screens/RadioScreenKt;
-Lcom/convx/music/ui/screens/library/apple/AppleLibraryScreenKt;
-Lcom/convx/music/ui/component/ItemsKt;
+Lcom/convx/music/ui/screens/settings/SettingsScreenKt;
 
-# Player, mini-player & lyrics hot path
+# Player, mini-player & zero-copy Rust lyrics hot path
 HSPLcom/convx/music/ui/player/MiniPlayerKt;->**(**)**
 HSPLcom/convx/music/ui/player/PlayerKt;->**(**)**
 HSPLcom/convx/music/ui/component/LyricsKt;->**(**)**
+HSPLcom/convx/music/ui/component/LyricsKaraokeViewKt;->**(**)**
 HSPLcom/convx/music/lyrics/FlowLyricsNative;->**(**)**
 HSPLcom/convx/music/ui/player/lyrics/Flow7LyricsRenderersKt;->**(**)**
-HSPLcom/convx/music/ui/screens/settings/LyraAiSettingsScreenKt;->**(**)**
 HSPLcom/convx/music/ui/component/LyricsFollowScrollKt;->**(**)**
 Lcom/convx/music/lyrics/FlowLyricsNative;
 Lcom/convx/music/ui/player/lyrics/Flow7LyricsRenderersKt;
-Lcom/convx/music/ui/screens/settings/LyraAiSettingsScreenKt;
 
-# Playback, networking & database core
+# Playback, migration, DB & core Compose runtime (cuts first-minute JIT burn)
 HSPLcom/convx/music/playback/MusicService;->**(**)**
 HSPLcom/convx/music/playback/PlayerConnection;->**(**)**
 Lcom/convx/music/playback/MusicService;
+Lcom/convx/music/migration/Flow7MigrationManager;
 Lcom/convx/music/db/MusicDatabase;
 Lcom/convx/music/db/DatabaseDao_Impl;
 Lcom/music/innertube/YouTube;
 Lcom/music/innertube/InnerTube;
 Lcom/convx/music/utils/LocalKeystoreVault;
-
-# Core Compose, Coil & Haze hot paths (cuts first-minute ART JIT compilation burn)
 Landroidx/compose/runtime/ComposerImpl;
 Landroidx/compose/runtime/SlotTable;
 Landroidx/compose/runtime/snapshots/SnapshotKt;
@@ -88,4 +91,3 @@ Landroidx/compose/ui/platform/AndroidComposeView;
 Landroidx/compose/ui/graphics/GraphicsLayerElement;
 Lcoil3/RealImageLoader;
 Ldev/chrisbanes/haze/HazeNode;
-Lcom/convx/music/lyrics/TimedLyricsParser;
